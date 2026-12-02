@@ -1,0 +1,23 @@
+name: 问题反馈 / 电视兼容
+description: 提供脱敏的复现步骤和设备信息
+body:
+  - type: markdown
+    attributes:
+      value: 请勿上传密码、配对码、家庭证书、完整日志或孩子照片。安全漏洞请走私密报告。
+  - type: textarea
+    id: device
+    attributes:
+      label: 设备与版本
+      description: 电脑系统 / 架构、电视品牌型号、实际系统和 Android 版本、影院版本
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 操作步骤、预期与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: 已尝试的方法和脱敏错误提示

@@ -1,0 +1,37 @@
+酷酷影院分享版构建说明（维护者）
+
+最终用户不需要此流程：直接使用 DMG 中的原生部署助手。
+
+1. 在 Apple 芯片 Mac 的隔离构建目录安装 desktop/build-requirements.txt 与 desktop/runtime-requirements.txt。
+   本仓库约定构建工具在 build/installer-tools，运行依赖在 .runtime/python 和 build/share-deps（certifi）。
+   签名密钥由构建者自行生成，设置 KUKU_KEYSTORE / KUKU_KEYSTORE_PASSWORD，见根目录 BUILDING.md；不含原开发者密钥。
+2. 官方 Python 3.14.10 安装包：
+   https://www.python.org/ftp/python/3.14.10/python-3.14.10-macos11.pkg
+   SHA-256: 286c7018aa2730f6747ca433dccdc2b31be45f078a9ea0ffa44d5f06368fd2d7
+   用 pkgutil --check-signature 校验 PSF 签名，再 --expand-full 到 build/python-official；不要执行系统安装。
+   仅使用 Python_Framework.pkg/Payload/Versions/3.14（常规 GIL 构建）。
+   运行 scripts/relocate_build_python.py，将构建目录中的 Mach-O 依赖改为 @loader_path 相对路径并临时本地签名。
+3. 需要 Xcode Command Line Tools，和原项目 Android/JDK 工具链。
+4. python3 scripts/package_desktop.py
+   macOS 的 iconutil、codesign、hdiutil 需可正常调用。
+   输出 dist/酷酷影院-Mac-AppleSilicon-1.2.0beta1.dmg 与同名 sha256。
+5. 回归：
+   PYTHONPATH=.runtime/python python3 -m unittest discover -s tests -p 'test_*.py'
+   python3 scripts/test.py
+   python3 scripts/test_share_voice.py
+   安装包内 Contents/Resources/engine/kuku-service self-test
+   python3 scripts/verify_share_package.py
+6. 打包仅包含白名单文件。不得复制 .keys、backups、build 整体、电影、证书私钥、家长数据或私有 HOME 入口。
+   FFmpeg 由使用者按官方来源独立安装；安装包不得擅自再加入未核验的二进制和录音。
+7. 如取得正式 Developer ID，可在独立发行流程中签名、公证；目前是 ad-hoc 本地签名，不宣称已公证。
+   Intel / 更早 macOS 须在目标环境重新构建并测试，不能只改最低版本数字。Windows 构建见下文，尚待 Windows 原生验收。
+
+Windows x64 分享包（可在 Mac 组装，但必须在 Windows 实机验收）
+1. 下载 https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip 到 build/
+   SHA-256: 90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159
+2. python3 -m pip download --only-binary=:all: --platform win_amd64 --python-version 3.14 --implementation cp --abi cp314 -r desktop/windows-runtime-requirements.txt --dest build/windows-wheels
+3. 先构建分享 APK，再运行 python3 scripts/package_windows.py。仅从白名单复制到 build/windows-package，包含许可和文件校验清单。
+4. 在 Windows 10/11 x64 完整解压，运行 Windows自检.cmd（原生句柄、NTFS 路径、HTTP/TLS、配对、视频传输），再运行 安装.cmd。
+5. 手动验收 WinForms 界面、计划任务注册/登录自启/卸载、私有目录 ACL、防火墙、DHCP 发现、mDNS、Face ID 和中文/空格路径。
+6. Windows 包通过测试前不要宣称已完成 Windows 兼容验收。本机 Mac 的 Windows 分支 mock/静态检查不能替代实机。
+7. 新家庭使用原始包生成自己的凭据；不复制本机配置。PowerShell 脚本为 UTF-8 BOM，保证 Windows PowerShell 5.1 读取中文。
