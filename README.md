@@ -17,12 +17,7 @@
 ![酷酷影院电视首页：深色海报墙与继续观看](docs/screenshots/tv-home-dark.png)
 
 ### 分季选集 · 深色与浅色
-
-| 深色模式 · 1.2.0beta1 | 浅色模式 · 1.1.0beta7 |
-| --- | --- |
-| ![深色选集页：分季导航、画面封面和小熊序号](docs/screenshots/tv-episodes-dark.png) | ![浅色选集页：画面卡片与渐变文字遮罩](docs/screenshots/tv-episodes-light.png) |
-
-深色截图展示可选的小熊序号。浅色截图来自较早版本，用于展示配色与卡片布局。
+同时根据时间支持自动切换深色与浅色模式。
 
 ### 手机家长端
 
