@@ -9,7 +9,7 @@
     "BUILDING.md": "12243efdd7120ab7f8cfec476bd0dc17ac76b069c1c0cd13e527e40497b08006",
     "CONTRIBUTING.md": "5e7b9b7acb80d47c26ce30de9114b87e327184588826e8723c5ed8b4d143284b",
     "LICENSE": "560bccc0776f5286d5a7abd5ab274f614abce1e8413215ec5622545bcfe8a1bc",
-    "README.md": "c174bb71d8e8d8dda8cd609c69ea827f12afd92f89771d595a9867ce37e1cbb3",
+    "README.md": "9d9071160d2ab2d704be9a99eaf0763f75c82274eec06c5fde56eb3ef49465b5",
     "RELEASING.md": "cc365b91bdf04039358bbb82ef676a34c7dab6bfc67c515a600c0daa19f86704",
     "SECURITY.md": "dac3912a1e73cefec33533f2cb66149c1c2c3ae149f0af612e287f56ab61bf5f",
     "THIRD_PARTY.md": "6a261b133fd5e268ffc7696519f33fc8cd17e14d9bea3195903c538e62f9ee54",
@@ -135,11 +135,13 @@
     "tests/tv-ui/TvEpisodeLayoutTest.java": "c2aa0d4c9bb57833db2b2572709b52e60715674c5a29c1464932aeda842b2ff3",
     "tests/tv-ui/TvHomeLayoutTest.java": "1a1efcece43dde4a003b36564c28bd0080b8f619b04b27e08fee6ca9f0a3666a",
     "tests/tv-ui/pom.xml": "aec047a3222ac97d7a9292c688031a872ac11cb85651a332090e2d8068ff7138",
-    "docs/screenshots/README.md": "ff518d312bfa74d6a11087be70b74beeb7ae34284404e2e7a7916bb3fcbe7773",
+    "docs/screenshots/README.md": "6968e4aa29e123c71d362385680bced926de05d95d26b3c0b183b77f94f0c0a1",
     "docs/screenshots/tv-home-dark.png": "90b91ff23d3592bfdd6b4f8d168e2c7761184c6b81ca8f0a756ede61c4509376",
     "docs/screenshots/tv-episodes-dark.png": "9669954036e4ebab4b2a194f13d1250de70d46946bae23eba4b939a5c00d7eae",
     "docs/screenshots/tv-episodes-light.png": "8d402cb6f670d4503c01754a2c7fedef5a3a9428cead9d49a5873603aec5f6ee",
-    "docs/screenshots/parent-mobile.png": "c50eb434d069c3f749903e8a4f6ad3773743158493420e3880ea639285e159c0"
+    "docs/screenshots/parent-mobile.png": "c50eb434d069c3f749903e8a4f6ad3773743158493420e3880ea639285e159c0",
+    "README.en.md": "be821aee7d640a33b2570b57cc93f0404f44035cd549ca4e57cd44b7fc8493a1",
+    "docs/screenshots/README.en.md": "29d7a5b68e50fe516462ed2da6815e5e7465fb69b0489c36da440e17b73ece16"
   },
   "excluded": [
     "Git history",
