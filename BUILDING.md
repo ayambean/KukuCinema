@@ -4,7 +4,7 @@
 
 ## 电脑服务与测试
 
-使用 Python 3.14，在虚拟环境安装 `desktop/runtime-requirements.txt`；Windows 再安装 `desktop/windows-runtime-requirements.txt`。依赖版本固定，升级后需重新测试。Mac / Linux 在项目根目录执行：
+使用 Python 3.14，在虚拟环境安装 `desktop/runtime-requirements.txt`；Windows 再安装 `desktop/windows-runtime-requirements.txt`。依赖版本固定，升级后需重新测试。完整媒体测试需要电脑已安装 FFmpeg 并可在 PATH 中找到；Linux CI 使用 Ubuntu 仓库安装它。Mac / Linux 在项目根目录执行：
 
 ```sh
 python -m unittest discover -s tests -p 'test_*.py' -v
