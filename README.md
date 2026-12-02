@@ -6,6 +6,32 @@
 
 **最新更新：1.2.0 beta1 分享测试版。** Mac Apple 芯片安装包已有部分实机验证；Windows x64 包已完成组装与静态检查，仍需 Windows 实机验收。品牌选择提供安装引导，部分品牌型号通过测试，欢迎随时反应bug、功能优化，一起共建提升。
 
+## 界面预览
+
+以下为实际运行界面的截图。电视图来自实机，手机家长端图使用测试内容；影视海报与画面仅用于展示界面，软件不附带这些影片。
+
+### 电视首页 · 深色模式
+
+海报墙、继续观看、网络和服务器状态集中在首页。截图版本：1.2.0beta1。
+
+![酷酷影院电视首页：深色海报墙与继续观看](docs/screenshots/tv-home-dark.png)
+
+### 分季选集 · 深色与浅色
+
+| 深色模式 · 1.2.0beta1 | 浅色模式 · 1.1.0beta7 |
+| --- | --- |
+| ![深色选集页：分季导航、画面封面和小熊序号](docs/screenshots/tv-episodes-dark.png) | ![浅色选集页：画面卡片与渐变文字遮罩](docs/screenshots/tv-episodes-light.png) |
+
+深色截图展示可选的小熊序号。浅色截图来自较早版本，用于展示配色与卡片布局。
+
+### 手机家长端
+
+管理允许观看的节目，查看播放状态，并通过底部导航切换控制、记录和时间规则。截图来自 1.2.0beta1 的浏览器测试界面，使用示例节目。
+
+<img src="docs/screenshots/parent-mobile.png" alt="酷酷影院手机家长端：节目管理和固定底部导航" width="320">
+
+[查看截图说明与原图](docs/screenshots/README.md)
+
 ## 第一次使用
 
 1. 从 [GitHub Releases](https://github.com/ayambean/KukuCinema/releases/tag/v1.2.0beta1) 下载与你电脑对应的原始安装包及 SHA-256 校验文件。Apple 芯片 Mac 使用 DMG；Windows 10/11 x64 使用 ZIP 并完整解压。

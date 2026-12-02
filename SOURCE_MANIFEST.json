@@ -9,10 +9,10 @@
     "BUILDING.md": "12243efdd7120ab7f8cfec476bd0dc17ac76b069c1c0cd13e527e40497b08006",
     "CONTRIBUTING.md": "5e7b9b7acb80d47c26ce30de9114b87e327184588826e8723c5ed8b4d143284b",
     "LICENSE": "560bccc0776f5286d5a7abd5ab274f614abce1e8413215ec5622545bcfe8a1bc",
-    "README.md": "0292c555120d6a29ae938ed77ea0741b64a59c308a51eef0a1a980101328e252",
+    "README.md": "c174bb71d8e8d8dda8cd609c69ea827f12afd92f89771d595a9867ce37e1cbb3",
     "RELEASING.md": "cc365b91bdf04039358bbb82ef676a34c7dab6bfc67c515a600c0daa19f86704",
     "SECURITY.md": "dac3912a1e73cefec33533f2cb66149c1c2c3ae149f0af612e287f56ab61bf5f",
-    "THIRD_PARTY.md": "f542168d9ea06099a57678adc6fb5034d38b484a5cf85f9622c1c47dcffb5385",
+    "THIRD_PARTY.md": "6a261b133fd5e268ffc7696519f33fc8cd17e14d9bea3195903c538e62f9ee54",
     "app/AndroidManifest.xml": "7350298aa743ad2748a4b4d69c86c47b46cc16980013f9b5f9d2a17e66253bf9",
     "app/assets/admin.html": "9e1b91c7b14b717f1c83612bf555a5346777ed28224b5a867ecb06a0f48e089d",
     "app/assets/app-icon.png": "83873cde02e1ebad6c904f7493579a71cf4887644f5882471b00564a1093686e",
@@ -134,7 +134,12 @@
     "tests/tv-ui/ThemePaletteTest.java": "38b192a3724a12ddcb6d864c0068b0511cf957c46995afbf65e7792354ed5eda",
     "tests/tv-ui/TvEpisodeLayoutTest.java": "c2aa0d4c9bb57833db2b2572709b52e60715674c5a29c1464932aeda842b2ff3",
     "tests/tv-ui/TvHomeLayoutTest.java": "1a1efcece43dde4a003b36564c28bd0080b8f619b04b27e08fee6ca9f0a3666a",
-    "tests/tv-ui/pom.xml": "aec047a3222ac97d7a9292c688031a872ac11cb85651a332090e2d8068ff7138"
+    "tests/tv-ui/pom.xml": "aec047a3222ac97d7a9292c688031a872ac11cb85651a332090e2d8068ff7138",
+    "docs/screenshots/README.md": "ff518d312bfa74d6a11087be70b74beeb7ae34284404e2e7a7916bb3fcbe7773",
+    "docs/screenshots/tv-home-dark.png": "90b91ff23d3592bfdd6b4f8d168e2c7761184c6b81ca8f0a756ede61c4509376",
+    "docs/screenshots/tv-episodes-dark.png": "9669954036e4ebab4b2a194f13d1250de70d46946bae23eba4b939a5c00d7eae",
+    "docs/screenshots/tv-episodes-light.png": "8d402cb6f670d4503c01754a2c7fedef5a3a9428cead9d49a5873603aec5f6ee",
+    "docs/screenshots/parent-mobile.png": "c50eb434d069c3f749903e8a4f6ad3773743158493420e3880ea639285e159c0"
   },
   "excluded": [
     "Git history",
@@ -142,6 +147,6 @@
     "movies and cached posters",
     "system voice recordings",
     "private HOME helper",
-    "historical logs and screenshots"
+    "historical logs and unreviewed screenshots"
   ]
 }
