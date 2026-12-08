@@ -14,6 +14,7 @@ import java.util.concurrent.*;
 public class LibraryService extends Service {
     public static final int PORT = 8765;
     private State state;
+    private LocalImports localImports;
     private NetworkRecovery network;
     private Announcement voicePreview;
     static void retryNetwork(){LibraryService s=current;if(s!=null&&s.network!=null)s.network.retry();}
@@ -40,7 +41,7 @@ public class LibraryService extends Service {
     private final Map<String, Long> sessions = new ConcurrentHashMap<>();
     private volatile boolean running;
     @Override public void onCreate() {
-        super.onCreate(); state=State.get(this);
+        super.onCreate(); state=State.get(this);localImports=new LocalImports(state);
         NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
         nm.createNotificationChannel(new NotificationChannel("family", "手机家长管理", NotificationManager.IMPORTANCE_LOW));
         current=this;IntentFilter screenFilter=new IntentFilter(Intent.ACTION_SCREEN_ON);screenFilter.addAction(Intent.ACTION_SCREEN_OFF);registerReceiver(screenReceiver,screenFilter);screenReceiverRegistered=true;
@@ -62,7 +63,7 @@ public class LibraryService extends Service {
         return START_STICKY;
     }
     @Override public IBinder onBind(Intent i) { return null; }
-    @Override public void onDestroy() { if(voicePreview!=null)voicePreview.stop();if(network!=null)network.close();startupHandler.removeCallbacks(autoOpen);if(screenReceiverRegistered)unregisterReceiver(screenReceiver);if(current==this)current=null;running=false; try { if(server!=null)server.close(); }catch(Exception ignored){} pool.shutdownNow(); super.onDestroy(); }
+    @Override public void onDestroy() { if(localImports!=null)localImports.close(); if(voicePreview!=null)voicePreview.stop();if(network!=null)network.close();startupHandler.removeCallbacks(autoOpen);if(screenReceiverRegistered)unregisterReceiver(screenReceiver);if(current==this)current=null;running=false; try { if(server!=null)server.close(); }catch(Exception ignored){} pool.shutdownNow(); super.onDestroy(); }
     private static String line(InputStream in) throws IOException {
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
         for(int i=0;i<8192;i++) { int c=in.read(); if(c<0)throw new EOFException(); if(c=='\n')return bytes.toString("ISO-8859-1").replace("\r",""); bytes.write(c); }
@@ -100,7 +101,9 @@ public class LibraryService extends Service {
             if(headers.containsKey("transfer-encoding")||!headers.getOrDefault("content-type","").toLowerCase(Locale.ROOT).startsWith("application/json")) {
                 json(out,400,new JSONObject().put("error","需要 JSON 请求"),null);return;
             }
-            int length=Integer.parseInt(headers.getOrDefault("content-length","0")); if(length<2||length>65536)throw new IOException();
+            int limit=65536;
+            if(path.equals("/api/local/import")){for(String cookie:headers.getOrDefault("cookie","").split(";"))if(cookie.trim().startsWith("family=")){Long until=sessions.get(cookie.trim().substring(7));if(until!=null&&until>SystemClock.elapsedRealtime())limit=2*1024*1024;}}
+            int length=Integer.parseInt(headers.getOrDefault("content-length","0")); if(length<2||length>limit){json(out,400,new JSONObject().put("error","选择内容过多，请改为选择上级文件夹或分批添加"),null);return;}
             byte[] bytes=new byte[length]; int pos=0; while(pos<length){int n=in.read(bytes,pos,length-pos);if(n<0)throw new EOFException();pos+=n;}
             JSONObject body=new JSONObject(new String(bytes,StandardCharsets.UTF_8));
             if(path.equals("/api/passkey/challenge")){
@@ -146,13 +149,16 @@ public class LibraryService extends Service {
                     case "/api/voice/preview":{
                         if(NetworkRecovery.playing)throw new IllegalArgumentException("请先停止电视播放，再试听提示音");
                         String preset=body.optString("voice",state.voicePreset());if(!preset.equals("gentle")&&!preset.equals("sweet")&&!preset.equals("male"))throw new IllegalArgumentException("未知声音");
-                        String asset=preset.equals("gentle")?"last-episode.wav":preset+"/last-episode.wav";
+                        String kind=body.optString("kind","last");if(!kind.equals("last")&&!kind.equals("rest"))throw new IllegalArgumentException("未知提醒类型");String name=kind.equals("rest")?"rest-now.wav":"last-episode.wav";String asset=preset.equals("gentle")?name:preset+"/"+name;
                         startupHandler.post(()->{if(voicePreview==null)voicePreview=new Announcement(this);voicePreview.play(asset,completed->{});});break;
                     }
                     case "/api/playback/settings":state.playbackSettings(body.getBoolean("autoplay"));break;
                     case "/api/series/edit":state.editSeries(body);break;
                     case "/api/series/enrich":result=state.enrichSeries(body.getString("key"),true);break;
-                    case "/api/files": result=state.files(body.optString("path"));break;
+                    case "/api/files": result=LocalFiles.device().list(body.optString("path"),body.optInt("offset"));break;
+                    case "/api/local/import":result=localImports.start(body.getJSONArray("paths"));break;
+                    case "/api/local/status":result=localImports.status();break;
+                    case "/api/local/cancel":result=localImports.cancel();break;
                     case "/api/mac/connect":state.connectMac(body);break;
                     case "/api/mac/address":state.updateMacAddress(body.getString("address"));break;
                     case "/api/mac/folder":state.updateMacFolder(body.optString("folder"));break;

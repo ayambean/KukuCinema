@@ -69,7 +69,7 @@ if not os.environ.get('KUKU_KEYSTORE_PASSWORD'):
 if not keystore.exists():
     raise SystemExit('Create your own release keystore first; see BUILDING.md. Never replace an installed app with a different signing identity.')
 (ROOT/'dist').mkdir(exist_ok=True)
-dest=ROOT/'dist'/('family-home.apk' if BRIDGE else 'family-cinema-1.2.0beta1-share.apk' if args.profile=='share' else 'family-cinema.apk')
+dest=ROOT/'dist'/('family-home.apk' if BRIDGE else 'family-cinema-1.2.0beta4-share.apk' if args.profile=='share' else 'family-cinema.apk')
 run([BT/'apksigner', 'sign', '--ks', keystore, '--ks-pass', 'env:KUKU_KEYSTORE_PASSWORD',
      '--out', dest, BUILD/'aligned.apk'])
 run([BT/'apksigner', 'verify', '--verbose', dest])

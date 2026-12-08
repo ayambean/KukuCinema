@@ -153,6 +153,7 @@ final class State {
     }
     private String heldRest(JSONObject n,long now){JSONObject rest=n.optJSONObject("gentleRest");if(rest==null)return "";String type=rest.optString("type");return type.equals("daily")?(day(now).equals(rest.optString("day"))?type:""):(now<rest.optLong("until")?type:"");}
     private String softKind(JSONObject n,long now){String held=heldRest(n,now);if(!held.isEmpty())return held;if(n.optLong("usedMs")>=n.optInt("daily",30)*60000L)return "daily";if(n.optLong("sessionMs")>=n.optInt("single",15)*60000L)return "session";return insideWindow(n,now)?"":"window";}
+    synchronized String restKind()throws Exception{long now=System.currentTimeMillis();JSONObject n=normalized(now);return hardReason(n,now).isEmpty()?softKind(n,now):"";}
     static String restMessage(String type){return type.equals("daily")?"今天已达到观看上限啦，明天再看吧":type.equals("session")?"这次的观看时间到了，我们休息一下再看吧":"现在到休息时间了，我们下次再看吧";}
     private String reason(JSONObject n, long now) {String hard=hardReason(n,now);if(!hard.isEmpty())return hard;String soft=softKind(n,now);return soft.isEmpty()?"":restMessage(soft);}
     private long windowRemaining(JSONObject n,long now){if(!insideWindow(n,now))return 0;int end=Quota.minute(n.optString("end","20:00"));Calendar c=Calendar.getInstance();c.setTimeInMillis(now);c.set(Calendar.HOUR_OF_DAY,end/60);c.set(Calendar.MINUTE,end%60);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);if(c.getTimeInMillis()<=now)c.add(Calendar.DATE,1);return c.getTimeInMillis()-now;}
@@ -201,7 +202,7 @@ final class State {
     synchronized JSONObject statusSnapshot()throws Exception{return snapshotAt(System.currentTimeMillis(),false);}
     synchronized JSONObject clientSnapshot(long known,boolean statusOnly)throws Exception{
         JSONObject out=snapshotAt(System.currentTimeMillis(),!statusOnly&&known!=libraryRevision);
-        if(out.has("items")){JSONArray full=out.getJSONArray("items"),small=new JSONArray();for(int i=0;i<full.length();i++){JSONObject item=full.getJSONObject(i),entry=new JSONObject();for(String key:new String[]{"id","source","macPath"})if(item.has(key))entry.put(key,item.get(key));small.put(entry);}out.put("items",small);}return out;
+        if(out.has("items")){JSONArray full=out.getJSONArray("items"),small=new JSONArray();for(int i=0;i<full.length();i++){JSONObject item=full.getJSONObject(i),entry=new JSONObject();for(String key:new String[]{"id","source","macPath","localVolume","localPath"})if(item.has(key))entry.put(key,item.get(key));small.put(entry);}out.put("items",small);}return out;
     }
     private JSONObject snapshotAt(long now,boolean catalog) throws Exception {
         JSONObject n = normalized(now);boolean ready=clockReady(n,now);
@@ -209,6 +210,7 @@ final class State {
         for (String key : new String[]{"items", "rulesSet", "locked", "daily", "single", "rest", "start", "end", "day", "usedMs", "sessionMs"})
             if (n.has(key)&&(!key.equals("items")||catalog)) out.put(key, n.get(key));
         out.put("voice",voicePreset()).put("episodePreviews",episodePreviews()).put("showNumbers",showNumbers()).put("volumeLeveling",volumeLeveling()).put("exitPasswordRequired",exitPasswordRequired()).put("volumeLevelingStatus",volumeLevelingStatus);
+        out.put("localOnly",localOnly());
         out.put("playlistLimit",PLAYLIST_LIMIT).put("configured", configured()).put("reason", reason(n, now)).put("revision", revision).put("clockReady",ready);
         if(catalog)out.put("series",series()).put("catalogRevision",libraryRevision);
         out.put("libraryRevision",libraryRevision).put("autoplay",data.optBoolean("autoplay",true)).put("autoStart",autoStart()).put("networkRecovery",networkRecoveryEnabled()).put("onlineMetadata",onlineMetadataEnabled()).put("networkNotice",networkNotice);
@@ -259,7 +261,9 @@ final class State {
     synchronized JSONObject item(String id) throws Exception {
         JSONArray a=data.optJSONArray("items");if(a!=indexedItems){itemIndex.clear();if(a!=null)for(int i=0;i<a.length();i++){JSONObject item=a.getJSONObject(i);itemIndex.put(item.optString("id"),item);}indexedItems=a;}
         JSONObject found=itemIndex.get(id);if(found==null)return null;JSONObject result=copy(found);
-        if("mac".equals(result.optString("source")))result.put("uri",macConfig().getString("address")+result.getString("streamPath"));return result;
+        if("mac".equals(result.optString("source")))result.put("uri",macConfig().getString("address")+result.getString("streamPath"));
+        if("local".equals(result.optString("source"))){try{File file=LocalFiles.device().resolve(result);result.put("uri",file.getPath()).put("available",file.isFile()&&file.canRead());}catch(Exception e){result.put("available",false);}}
+        return result;
     }
     synchronized void rules(JSONObject input) throws Exception {
         int daily=input.getInt("daily"), single=input.getInt("single"), rest=input.getInt("rest");
@@ -465,24 +469,23 @@ final class State {
         return new JSONObject().put("added",added).put("skipped",selected.length()-added);
     }
     static boolean video(String name) { return name.toLowerCase(Locale.ROOT).matches(".*\\.(mp4|m4v|mkv|webm|avi|mov|ts|m3u8)$"); }
-    static List<File> roots() throws IOException {
-        List<File> out=new ArrayList<>(); File[] mounts=new File("/storage").listFiles();
-        if(mounts!=null)for(File f:mounts)if(!f.getName().equals("self")&&!f.getName().equals("emulated")&&f.isDirectory())out.add(f.getCanonicalFile());
-        File movies=new File("/storage/emulated/0/Movies"); if(movies.isDirectory())out.add(movies.getCanonicalFile());
-        return out;
-    }
-    static File allowedFile(String path) throws Exception {
-        File f=new File(path).getCanonicalFile();
-        for(File root:roots())if(f.equals(root)||f.getPath().startsWith(root.getPath()+"/"))return f;
-        throw new IllegalArgumentException("只能访问 U 盘和电视 Movies 文件夹");
-    }
-    synchronized JSONObject files(String path) throws Exception {
-        JSONArray a=new JSONArray(); List<File> entries;
-        if(path.isEmpty()) entries=roots();
-        else { File folder=allowedFile(path); File[] listed=folder.listFiles(); if(listed==null)throw new IllegalArgumentException("目录不可读取，请在电视允许存储访问"); entries=Arrays.asList(listed); }
-        entries.sort((a1,b1)->a1.getName().compareToIgnoreCase(b1.getName()));
-        for(File f:entries) { if(a.length()>=500)break; if(f.getName().startsWith("."))continue;
-            if(f.isDirectory()||video(f.getName()))a.put(new JSONObject().put("name",f.getName()).put("path",f.getPath()).put("directory",f.isDirectory())); }
-        return new JSONObject().put("entries",a);
+    static List<File> roots() throws IOException {List<File> result=new ArrayList<>();for(LocalFiles.Root root:LocalFiles.device().roots)result.add(root.folder);return result;}
+    static File allowedFile(String path) throws Exception {return LocalFiles.device().allowed(path);}
+    JSONObject files(String path) throws Exception {return LocalFiles.device().list(path,0);}
+    private JSONArray localModeItems;private boolean localMode;
+    synchronized boolean localOnly(){JSONArray items=data.optJSONArray("items");if(items!=localModeItems){localMode=items!=null&&items.length()>0;if(items!=null)for(int i=0;i<items.length();i++){JSONObject item=items.optJSONObject(i);if(item==null||!item.optString("uri").startsWith("/")||"mac".equals(item.optString("source")))localMode=false;}localModeItems=items;}return localMode;}
+    synchronized Set<String> localIdentities(){Set<String> result=new HashSet<>();JSONArray items=data.optJSONArray("items");if(items!=null)for(int i=0;i<items.length();i++){JSONObject e=items.optJSONObject(i);if(e!=null){result.add(e.optString("uri"));if(e.has("localVolume"))result.add(e.optString("localVolume")+"/"+e.optString("localPath"));}}return result;}
+    synchronized JSONObject addLocal(JSONArray selected,LocalFiles storage)throws Exception{
+        JSONObject n=stateCopy();JSONArray items=editableItems(n);Set<String> identities=new HashSet<>(),paths=new HashSet<>();
+        for(int i=0;i<items.length();i++){JSONObject e=items.getJSONObject(i);paths.add(e.optString("uri"));if(e.has("localVolume"))identities.add(e.optString("localVolume")+"/"+e.optString("localPath"));}
+        int added=0;for(int i=0;i<selected.length();i++){
+            JSONObject candidate=selected.getJSONObject(i);File file=storage.resolve(candidate);if(!file.isFile()||!file.canRead()||!LocalFiles.video(file.getName()))throw new IOException("视频已移除或不可读取，片单未更改");
+            JSONObject entry=storage.describe(file);String identity=entry.getString("localVolume")+"/"+entry.getString("localPath");
+            if(identities.contains(identity)||paths.contains(file.getPath()))continue;
+            if(items.length()>=PLAYLIST_LIMIT)throw new IllegalArgumentException("片单最多 10000 集，请减少选择；本次未添加");
+            String title=candidate.optString("title",file.getName());if(title.isEmpty()||title.length()>100)throw new IllegalArgumentException("片名为 1–100 字");
+            entry.put("id",UUID.randomUUID().toString()).put("title",title).put("durationMs",Math.max(0,candidate.optLong("durationMs")));items.put(entry);identities.add(identity);paths.add(file.getPath());added++;
+        }
+        if(added>0){n.put("items",items);commit(n);}return new JSONObject().put("added",added).put("skipped",selected.length()-added);
     }
 }

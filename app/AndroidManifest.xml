@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.family.cinema" android:versionCode="55" android:versionName="1.2.0beta1-share">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.family.cinema" android:versionCode="59" android:versionName="1.2.0beta4-share">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="28" />
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

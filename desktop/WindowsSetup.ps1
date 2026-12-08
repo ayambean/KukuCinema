@@ -110,8 +110,8 @@ function Buttons($items) {
 Buttons @(@('自动检测并填写 FFmpeg',{Request 'detect-ffmpeg' $true}),@('下载与安装说明',{Start-Process (Join-Path $base 'FFmpeg安装帮助.html')}))
 $null=Label 'FFmpeg 安装在这台电脑，不装在电视。检测成功后点“保存并启动”，才会应用新路径。' 40
 Buttons @(@('① 保存并启动',{Request 'configure' $true}),@('② 导出电视 APK',{
-    $d=New-Object Windows.Forms.SaveFileDialog;$d.Filter='Android 安装包|*.apk';$d.FileName='酷酷影院-1.2.0beta1-share.apk'
-    if($d.ShowDialog() -eq 'OK'){Copy-Item -LiteralPath (Join-Path $base '酷酷影院-1.2.0beta1-share.apk') -Destination $d.FileName -Force}
+    $d=New-Object Windows.Forms.SaveFileDialog;$d.Filter='Android 安装包|*.apk';$d.FileName='酷酷影院-1.2.0beta4-share.apk'
+    if($d.ShowDialog() -eq 'OK'){Copy-Item -LiteralPath (Join-Path $base '酷酷影院-1.2.0beta4-share.apk') -Destination $d.FileName -Force}
 }),@('③ 打开家长端',{Request 'status' $false 'tvAddress'}),@('检查电视',{Request 'check-tv' $true 'address'}))
 Buttons @(@('完整教程',{Start-Process (Join-Path $base '跨平台安装教程.html')}),@('Face ID 配置',{Request 'status' $false 'httpsSetup'}),@('刷新状态',{Request 'status'}),@('检查组件',{Request 'self-test'}),@('重新配对码',{Request 'pair-code'}))
 $panel.Controls.Add($result)

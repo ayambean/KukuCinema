@@ -16,6 +16,7 @@ final class Announcement {
  void stop(){generation++;if(deadline!=null)handler.removeCallbacks(deadline);deadline=null;if(dialog!=null){dialog.dismiss();dialog=null;}if(speech!=null){speech.stop();speech.shutdown();speech=null;}if(focus!=null&&audio!=null)audio.abandonAudioFocusRequest(focus);focus=null;}
  void play(String asset,Runnable done){play(asset,ok->{if(ok)done.run();});}
  static String message(String asset){
+  if(asset.contains("rest-now"))return "小朋友，现在该休息了，暂时不能继续观看哦。我们休息一下，活动活动身体吧。";
   if(asset.contains("last-episode"))return "小朋友，看完这一集我们就要休息了。";
   if(asset.contains("daily-end"))return "今天的观看时间已经用完啦，小朋友，我们休息一下吧。";
   if(asset.contains("window-end"))return "现在到了休息时间，小朋友，我们下次再看吧。";

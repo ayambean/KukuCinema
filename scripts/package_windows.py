@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'desktop'))
 from tv_profiles import BRANDS,SYSTEMS,catalog
-VERSION='1.2.0beta1'
+VERSION='1.2.0beta4'
 RUNTIME_SHA='90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159'
 archive=ROOT/'build/python-3.14.10-embed-amd64.zip'
 assert hashlib.sha256(archive.read_bytes()).hexdigest()==RUNTIME_SHA,'Official runtime SHA-256 mismatch'

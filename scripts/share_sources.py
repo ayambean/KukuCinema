@@ -10,9 +10,9 @@ def prepare(root, destination):
     shutil.rmtree(APP/'assets/voice',ignore_errors=True)
     shutil.copy2(ROOT/'desktop/share/Announcement.java',APP/'src/cn/family/cinema/Announcement.java')
     manifest=APP/'AndroidManifest.xml'
-    manifest.write_text(re.sub(r'android:versionCode="[^"]+"','android:versionCode="55"',re.sub(r'android:versionName="[^"]+"','android:versionName="1.2.0beta1-share"',manifest.read_text())))
+    manifest.write_text(re.sub(r'android:versionCode="[^"]+"','android:versionCode="59"',re.sub(r'android:versionName="[^"]+"','android:versionName="1.2.0beta4-share"',manifest.read_text())))
     page=APP/'assets/admin.html'
-    text=re.sub(r'const APP_VERSION="[^"]+"','const APP_VERSION="1.2.0beta1-share"',page.read_text())
+    text=re.sub(r'const APP_VERSION="[^"]+"','const APP_VERSION="1.2.0beta4-share"',page.read_text())
     text=text.replace('甜美女声','轻柔语调（系统语音）').replace('甜美女生','轻柔语调（系统语音）').replace('播音男声','低沉语调（系统语音）').replace('播音男生','低沉语调（系统语音）').replace('温柔女声','默认系统语音')
     text=text.replace('默认系统语音 · 婷婷','默认系统语音').replace('轻甜女声 · Flo','轻柔语调（系统语音）').replace('沉稳男声 · Reed','低沉语调（系统语音）')
     text=text.replace('Mac 上双击“打开家长管理.command”可自动打开电视最新地址。','在 Mac 部署助手中点击“打开家长端”可找到电视最新地址。').replace('在 Mac 上双击“配置Mac片库.command”，选择电影文件夹。','在 Mac 部署助手中选择电影文件夹并保存。')

@@ -22,11 +22,11 @@ for p in app.rglob('*'):
  dependencies='\n'.join(line for line in linked.splitlines() if line.startswith('\t'))
  assert '/opt/homebrew/' not in dependencies and '/Users/example/' not in dependencies,(p,dependencies)
 assert maximum<=(14,0),maximum
-with zipfile.ZipFile(resources/'酷酷影院-1.2.0beta1-share.apk') as z:
+with zipfile.ZipFile(resources/'酷酷影院-1.2.0beta4-share.apk') as z:
  names=z.namelist();assert not any(n.startswith('assets/voice/') for n in names)
  assert b'com.alibaba.dingtalk.focus' not in z.read('classes.dex')
  page=z.read('assets/admin.html').decode();assert 'Flo' not in page and 'Reed' not in page and '婷婷' not in page
- assert '1.2.0beta1-share' in page
+ assert '1.2.0beta4-share' in page
 for p in stage.rglob('*'):
  if p.is_file() and not p.is_symlink():
   assert not any(part in ['.keys','home_bridge','mac-library.json','family.json','watch-history.json','passkeys.json','ca-key.pem','server-key.pem'] for part in p.relative_to(stage).parts)
@@ -37,9 +37,9 @@ if config.exists():
 for p in stage.rglob('*'):
  if p.is_file() and not p.is_symlink():
   data=p.read_bytes();assert not any(x in data for x in private),('private value detected',p.name)
-dmg=root/'dist/酷酷影院-Mac-AppleSilicon-1.2.0beta1.dmg'
+dmg=root/'dist/酷酷影院-Mac-AppleSilicon-1.2.0beta4.dmg'
 subprocess.run(['hdiutil','verify',str(dmg)],check=True)
-report={'version':'1.2.0beta1-share','appSignature':'ad-hoc; verified, not Developer ID notarized','frozenRuntimeSelfTest':json.loads(result.stdout),'relocationTest':'passed without development Python environment','machOBinariesChecked':binaries,'maximumDeclaredMacOS':'.'.join(map(str,maximum)),'testedMacOS':subprocess.check_output(['sw_vers','-productVersion'],text=True).strip(),'dmgSHA256':hashlib.sha256(dmg.read_bytes()).hexdigest(),'payloadHouseholdScan':'passed','voiceRecordingsAndPrivateHomeBridge':'excluded','limits':['Other Mac versions and TV brands not physically tested','HTTP TV/media link retained for trusted LAN','No FFmpeg binary included']}
-(root/'audits/2026-12-02-release').mkdir(parents=True,exist_ok=True)
-(root/'audits/2026-12-02-release/mac-package-verification.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+report={'version':'1.2.0beta4-share','appSignature':'ad-hoc; verified, not Developer ID notarized','frozenRuntimeSelfTest':json.loads(result.stdout),'relocationTest':'passed without development Python environment','machOBinariesChecked':binaries,'maximumDeclaredMacOS':'.'.join(map(str,maximum)),'testedMacOS':subprocess.check_output(['sw_vers','-productVersion'],text=True).strip(),'dmgSHA256':hashlib.sha256(dmg.read_bytes()).hexdigest(),'payloadHouseholdScan':'passed','voiceRecordingsAndPrivateHomeBridge':'excluded','limits':['Other Mac versions and TV brands not physically tested','HTTP TV/media link retained for trusted LAN','No FFmpeg binary included']}
+(root/'audits/2026-12-09-release').mkdir(parents=True,exist_ok=True)
+(root/'audits/2026-12-09-release/mac-package-verification.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps(report,ensure_ascii=False,indent=2))

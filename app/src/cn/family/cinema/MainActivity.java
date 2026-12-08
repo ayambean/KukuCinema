@@ -1,6 +1,7 @@
 package cn.family.cinema;
 
 import android.Manifest;
+import android.media.MediaPlayer;
 import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
@@ -22,6 +23,10 @@ public class MainActivity extends Activity {
     private EpisodeArt episodeArt;private EpisodePreview episodePreview;
     private String episodeToken="",endingKind="";
     private boolean warned,announcing,seeking,historyOpen;
+    private boolean restReminderSpeaking;
+    private long restReminderStarted=-100000;
+    private AlertDialog restReminderDialog;
+    private static final String REST_REMINDER="小朋友，现在该休息了，暂时不能继续观看哦。我们休息一下，活动活动身体吧。";
     private boolean nightTheme;
     private int requestedResumeMs;
     private Integer selectedSeason;
@@ -54,7 +59,7 @@ public class MainActivity extends Activity {
             android.util.Log.w("FamilyStartup","Cinema resumed; management requested at uptime "+SystemClock.elapsedRealtime());
         }catch(Exception e){state.serverError="管理服务未启动，请重新打开影院";android.util.Log.e("FamilyStartup","Management start failed",e);}});
     }
-    @Override public void onPause(){if(exitPasswordDialog!=null)exitPasswordDialog.dismiss();if(episodePreview!=null)episodePreview.stop();LibraryService.cancelAutoOpen();handler.removeCallbacks(tick);if(voice!=null)voice.stop();announcing=false;if(video!=null){try{sample();state.watch.finish("background",position());}catch(Exception ignored){}video.pause();paused=true;wasPlaying=false;}active=false;super.onPause();}
+    @Override public void onPause(){if(exitPasswordDialog!=null)exitPasswordDialog.dismiss();if(episodePreview!=null)episodePreview.stop();LibraryService.cancelAutoOpen();handler.removeCallbacks(tick);if(voice!=null)voice.stop();restReminderSpeaking=false;restReminderStarted=-100000;if(restReminderDialog!=null){restReminderDialog.dismiss();restReminderDialog=null;}announcing=false;if(video!=null){try{sample();state.watch.finish("background",position());}catch(Exception ignored){}video.pause();paused=true;wasPlaying=false;}active=false;super.onPause();}
     @Override public void onDestroy(){if(exitPasswordDialog!=null)exitPasswordDialog.dismiss();if(audioLeveler!=null)audioLeveler.close();if(episodeArt!=null)episodeArt.close();if(episodePreview!=null)episodePreview.close();if(voice!=null)voice.stop();stopPlayer("closed");worker.shutdownNow();super.onDestroy();}
     private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density);}
     private TextView text(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);return t;}
@@ -86,7 +91,7 @@ public class MainActivity extends Activity {
             String setup="请家长用同一 Wi-Fi 下的手机打开\n"+addresses()+"\n电视配对码："+state.pairing();
             TvHomeView home=new TvHomeView(this,groups,state.playbackHistory(),state.configured(),setup,softwareVersion(),new TvHomeView.Actions(){
                 public boolean showNumbers(){return state.showNumbers();}
-                public void series(String key){seriesKey=key;selectedSeason=null;episodeIndex=0;library();}
+                public void series(String key){seriesKey=key;selectedSeason=null;episodeIndex=0;library();try{if(!state.restKind().isEmpty())showRestReminder(state.statusSnapshot().optString("reason"));}catch(Exception ignored){}}
                 public void play(String id){choosePlayback(id);}
                 public void history(){historyOpen=true;library();}
                 public void selected(int index){homeIndex=index;}
@@ -116,6 +121,7 @@ public class MainActivity extends Activity {
     }
 
     private void choosePlayback(String id){try{
+        String blocked=state.statusSnapshot().optString("reason");if(!blocked.isEmpty()){blockedPlayback(blocked);return;}
         JSONObject point=state.playbackPoint(id);
         if(point==null||point.optBoolean("completed")||point.optLong("positionMs")<=0){historyOpen=false;play(id,0);return;}
         int resume=(int)Math.min(Integer.MAX_VALUE,point.optLong("positionMs"));
@@ -124,7 +130,7 @@ public class MainActivity extends Activity {
     private FrameLayout posterView(JSONObject group)throws Exception{
         FrameLayout frame=new FrameLayout(this);int[] colors={Color.rgb(33,98,108),Color.rgb(109,72,103),Color.rgb(49,86,119),Color.rgb(123,89,53)};int shade=colors[Math.abs(group.getString("key").hashCode()%colors.length)];GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{shade,Color.rgb(17,34,46)});gradient.setCornerRadius(0);frame.setBackground(gradient);frame.setClipToOutline(false);
         File file=state.poster(group.getString("key"));Bitmap bitmap=null;if(file!=null){String key=file.getPath()+file.lastModified();bitmap=artwork.get(key);if(bitmap==null){BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;BitmapFactory.decodeFile(file.getPath(),options);options.inSampleSize=PosterLimits.sample(options.outWidth,options.outHeight);if(options.inSampleSize==0)return frame;options.inJustDecodeBounds=false;bitmap=BitmapFactory.decodeFile(file.getPath(),options);if(bitmap!=null)artwork.put(key,bitmap);}}
-        if(bitmap!=null){ImageView image=new ImageView(this);image.setImageBitmap(bitmap);image.setScaleType(ImageView.ScaleType.CENTER_CROP);frame.addView(image,new FrameLayout.LayoutParams(-1,-1));}else{frame.addView(new TvHomeView.StoryArt(this,Math.abs(group.getString("key").hashCode()%4)),new FrameLayout.LayoutParams(-1,-1));}return frame;
+        if(bitmap!=null){ImageView image=new ImageView(this);image.setImageBitmap(bitmap);image.setScaleType(ImageView.ScaleType.CENTER_CROP);frame.addView(image,new FrameLayout.LayoutParams(-1,-1));}else{frame.addView(new TvHomeView.StoryArt(this,Math.abs(group.getString("key").hashCode()%4)),new FrameLayout.LayoutParams(-1,-1));if(!group.optBoolean("mac")&&group.getJSONArray("episodes").length()>0){ImageView local=new ImageView(this);local.setScaleType(ImageView.ScaleType.CENTER_CROP);frame.addView(local,new FrameLayout.LayoutParams(-1,-1));episodeArt.bind(local,group.getJSONArray("episodes").getJSONObject(0).getString("id"));}}return frame;
     }
     private void detail(JSONObject group,JSONObject snapshot)throws Exception{
         JSONArray all=group.getJSONArray("episodes"),seasons=group.optJSONArray("seasons");
@@ -147,7 +153,7 @@ public class MainActivity extends Activity {
     }
     private void enrich(JSONObject group)throws Exception{String key=group.getString("key");if(!group.optBoolean("mac")||group.optBoolean("scraped")||!attempted.add(key))return;worker.execute(()->{try{state.enrichSeries(key,false);handler.post(()->{if(active&&video==null)library();});}catch(Exception ignored){}});}
     private String signature(JSONObject s){return s.optBoolean("configured")+":"+s.optBoolean("autoplay")+":"+s.optLong("libraryRevision")+":"+s.optBoolean("showNumbers");}
-    private void status(JSONObject s){if(status==null)return;if(networkStatus!=null){networkStatus.setText(state.networkLabel);networkStatus.setTextColor(state.networkOnline?(nightTheme?0xff98d0b3:0xff267761):(nightTheme?0xffe6b78b:0xff9a6529));macStatus.setText(state.macLabel);macStatus.setTextColor(state.macOnline?(nightTheme?0xff98d0b3:0xff267761):(nightTheme?0xffe6b78b:0xff9a6529));}String reason=s.optString("reason");if(reason.isEmpty()&&!state.networkNotice.isEmpty()){status.setText(state.networkNotice);return;}status.setText(!state.serverError.isEmpty()?state.serverError:reason.isEmpty()?"今天还可以看 "+minutes(s.optLong("remainingSeconds"))+"   ·   选一个故事吧":reason+(s.optBoolean("clockReady",true)&&s.optLong("restRemainingSeconds")>0?" · 还需休息 "+minutes(s.optLong("restRemainingSeconds")):""));}
+    private void status(JSONObject s){if(status==null)return;if(networkStatus!=null){networkStatus.setText(state.networkLabel);networkStatus.setTextColor(state.networkOnline?(nightTheme?0xff98d0b3:0xff267761):(nightTheme?0xffe6b78b:0xff9a6529));macStatus.setText(s.optBoolean("localOnly")?"本地片库 · 无需服务器":state.macLabel);macStatus.setTextColor((s.optBoolean("localOnly")||state.macOnline)?(nightTheme?0xff98d0b3:0xff267761):(nightTheme?0xffe6b78b:0xff9a6529));}String reason=s.optString("reason");if(reason.isEmpty()&&!s.optBoolean("localOnly")&&!state.networkNotice.isEmpty()){status.setText(state.networkNotice);return;}status.setText(!state.serverError.isEmpty()?state.serverError:reason.isEmpty()?"今天还可以看 "+minutes(s.optLong("remainingSeconds"))+"   ·   选一个故事吧":reason+(s.optBoolean("clockReady",true)&&s.optLong("restRemainingSeconds")>0?" · 还需休息 "+minutes(s.optLong("restRemainingSeconds")):""));}
     static String addresses(){try{for(NetworkInterface n:Collections.list(NetworkInterface.getNetworkInterfaces()))for(InetAddress a:Collections.list(n.getInetAddresses()))if(a instanceof Inet4Address&&!a.isLoopbackAddress()&&a.isSiteLocalAddress())return "http://"+a.getHostAddress()+":"+LibraryService.PORT;}catch(Exception ignored){}return "请先连接家庭 Wi-Fi";}
     private void admin(){
         episodePreview.stop();
@@ -176,31 +182,44 @@ public class MainActivity extends Activity {
     private void beginLog()throws Exception{if(!seeking&&!state.watch.isActive()&&playingItem!=null){state.watch.begin(playingItem,seriesTitle,position(),duration());if(warned)state.watch.mark("last_episode",position(),"开播前已提醒：看完本集后休息");}}
     private void sample()throws Exception{if(video==null||seeking)return;long now=SystemClock.elapsedRealtime();int pos=position();boolean playing=active&&prepared&&!paused&&!buffering&&video.isPlaying();if(playing&&(rendering||pos>0)){boolean started=state.watch.isActive();beginLog();long delta=started&&wasPlaying?Math.min(Math.max(0,now-lastTick),Math.max(0,pos-lastPosition)+250L):0;creditMs-=delta;state.watch.progress(delta,pos,duration());}else if(state.watch.isActive())state.watch.progress(0,pos,duration());lastTick=now;lastPosition=pos;wasPlaying=playing;}
     private void stopPlayer(String reason){if(video==null||closing)return;closing=true;try{sample();state.watch.finish(reason,position());state.endEpisode(episodeToken,false);}catch(Exception ignored){}voice.stop();announcing=false;seeking=false;requestedResumeMs=0;episodeToken="";endingKind="";if(audioLeveler!=null)audioLeveler.close();state.volumeLevelingStatus=state.volumeLeveling()?"已开启，等待下次播放":"已关闭";video.stopPlayback();video=null;NetworkRecovery.playing=false;currentId="";playingItem=null;creditMs=0;prepared=false;wasPlaying=false;rendering=false;getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);closing=false;}
-    private void leave(String reason,String message){stopPlayer(reason);library();if(message!=null&&!message.isEmpty())error(message);}
+    private void leave(String reason,String message){stopPlayer(reason);library();if(message!=null&&!message.isEmpty()){if("limit".equals(reason))blockedPlayback(message);else error(message);}}
+    private void blockedPlayback(String reason){try{if(!state.restKind().isEmpty()){showRestReminder(reason);return;}}catch(Exception ignored){}error(reason);}
+    private void showRestReminder(String detail){
+        if(!active||isFinishing())return;
+        if(restReminderDialog==null||!restReminderDialog.isShowing()){
+            restReminderDialog=dialog().setTitle("休息时间到啦").setMessage(REST_REMINDER+"\n\n"+detail).setPositiveButton("知道了",null).create();
+            restReminderDialog.show();
+        }
+        // Repeated selections must not restart or overlap a sentence. Dismissing the text does not cut speech.
+        long now=SystemClock.elapsedRealtime();if(restReminderSpeaking||now-restReminderStarted<5000)return;
+        restReminderSpeaking=true;restReminderStarted=now;
+        voice.play(state.voiceAsset("rest-now.wav"),completed->{restReminderSpeaking=false;if(!completed&&active&&restReminderDialog!=null&&restReminderDialog.isShowing())restReminderDialog.setMessage(REST_REMINDER+"\n\n"+detail+"\n提示音未能完整播放，请检查电视音量。");});
+    }
     private void play(String id){play(id,0);}
     private void play(String id,int resumeMs){
         episodePreview.stop();
-        try{voice.stop();if(video!=null)stopPlayer("switch");JSONObject s=state.statusSnapshot();if(!s.optString("reason").isEmpty()){library();error(s.optString("reason"));return;}playingItem=state.item(id);if(playingItem==null){library();return;}JSONObject group=state.seriesForItem(id);seriesKey=group.getString("key");selectedSeason=group.optInt("seasonCount",1)>1?SeriesCatalog.season(playingItem.optString("macPath",playingItem.optString("uri",playingItem.optString("title")))):null;seriesTitle=group.getString("title");currentId=id;prepared=false;paused=false;buffering=false;rendering=false;wasPlaying=false;creditMs=0;episodeToken="";endingKind="";warned=false;announcing=false;seeking=false;requestedResumeMs=Math.max(0,resumeMs);
+        try{if(video!=null)stopPlayer("switch");JSONObject s=state.statusSnapshot();if(!s.optString("reason").isEmpty()){library();blockedPlayback(s.optString("reason"));return;}voice.stop();restReminderSpeaking=false;if(restReminderDialog!=null){restReminderDialog.dismiss();restReminderDialog=null;}playingItem=state.item(id);if(playingItem==null){library();return;}if(!playingItem.optBoolean("available",true)){library();error("视频暂时不可读取，请插回原来的存储设备，并检查存储权限。片单和续看记录仍然保留。");return;}JSONObject group=state.seriesForItem(id);seriesKey=group.getString("key");selectedSeason=group.optInt("seasonCount",1)>1?SeriesCatalog.season(SeriesCatalog.location(playingItem)):null;seriesTitle=group.getString("title");currentId=id;prepared=false;paused=false;buffering=false;rendering=false;wasPlaying=false;creditMs=0;episodeToken="";endingKind="";warned=false;announcing=false;seeking=false;requestedResumeMs=Math.max(0,resumeMs);
             palette(true);root=new FrameLayout(this);root.setBackgroundColor(Color.BLACK);setContentView(root);video=new VideoView(this);NetworkRecovery.playing=true;root.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));controls=new LinearLayout(this);controls.setOrientation(1);controls.setPadding(dp(26),dp(18),dp(26),dp(16));controls.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00101b27,0xee101b27}));root.addView(controls,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
             playerTitle=text(seriesTitle+"  ·  "+playingItem.getString("title"),22,Color.WHITE);controls.addView(playerTitle);playerClock=text("正在打开视频…",15,mint);controls.addView(playerClock);progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(1000);LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(5));pp.setMargins(0,dp(12),0,dp(12));controls.addView(progress,pp);
             LinearLayout actions=new LinearLayout(this);Button prev=button("上一集",()->adjacent(-1));pauseButton=button("暂停",this::togglePause);Button next=button("下一集",()->adjacent(1));Button list=button("返回选集",()->leave("back",null));for(Button b:new Button[]{prev,pauseButton,next,list}){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(135),dp(47));p.setMargins(0,0,dp(12),0);actions.addView(b,p);}controls.addView(actions);showControls(false);
             final VideoView sessionVideo=video;video.setOnPreparedListener(mp->{if(video!=sessionVideo)return;audioLeveler.start(mp.getAudioSessionId(),state.volumeLeveling());prepared=true;mp.setOnInfoListener((m,what,extra)->{try{if(what==3){rendering=true;if(active&&!paused)beginLog();}else if(what==701){sample();buffering=true;wasPlaying=false;state.watch.mark("buffering",position(),"");}else if(what==702){buffering=false;lastTick=SystemClock.elapsedRealtime();wasPlaying=false;state.watch.mark("buffered",position(),"");}}catch(Exception e){leave("error","观看记录保存失败");}return false;});
                 int target=WatchLog.resumePosition(resumePoint(requestedResumeMs),duration());
-                if(target>0){seeking=true;playerClock.setText("正在回到上次的位置 "+timecode(target)+"…");mp.setOnSeekCompleteListener(m->{if(video!=sessionVideo||!seeking)return;seeking=false;requestedResumeMs=0;lastPosition=position();lastTick=SystemClock.elapsedRealtime();wasPlaying=false;startVideo();});video.seekTo(target);handler.postDelayed(()->{if(video==sessionVideo&&seeking)leave("error","暂时无法定位到上次位置，请重新选择续看，或从头播放。");},12000);}
+                if(target>0){seeking=true;playerClock.setText("正在回到上次的位置 "+timecode(target)+"…");mp.setOnSeekCompleteListener(m->{if(video!=sessionVideo||!seeking)return;seeking=false;requestedResumeMs=0;lastPosition=position();lastTick=SystemClock.elapsedRealtime();wasPlaying=false;startVideo();});mp.seekTo((long)target,MediaPlayer.SEEK_CLOSEST);handler.postDelayed(()->{if(video==sessionVideo&&seeking)leave("error","暂时无法定位到上次位置，请重新选择续看，或从头播放。");},12000);}
                 else{requestedResumeMs=0;startVideo();}
             });
-            video.setOnCompletionListener(mp->{if(video!=sessionVideo)return;try{
-                sample();String rest=state.endEpisode(episodeToken,true),nextId=state.nextItem(currentId);stopPlayer(rest.isEmpty()?"completed":"completed_limit");
-                if(!rest.isEmpty()){library();String message=State.restMessage(rest);error(message);voice.play(state.voiceAsset(rest+"-end.m4a"),()->{});return;}
-                if(!nextId.isEmpty()&&active){String reason=state.statusSnapshot().optString("reason");if(reason.isEmpty())play(nextId);else{library();error(reason);}}else library();
-            }catch(Exception e){leave("error","下一集暂时不可用");}});
+            video.setOnCompletionListener(mp->{if(video==sessionVideo)completeEpisode();});
             video.setOnErrorListener((mp,what,extra)->{if(video!=sessionVideo)return true;try{beginLog();state.watch.mark("error",position(),"播放器错误 "+what+" / "+extra);}catch(Exception ignored){}leave("error","暂时无法播放。请检查 服务器或 U 盘连接，以及视频格式。");return true;});String uri=playingItem.getString("uri");video.setVideoURI(uri.startsWith("/")?Uri.fromFile(new File(uri)):Uri.parse(uri));video.requestFocus();lastTick=SystemClock.elapsedRealtime();lastPosition=0;
         }catch(Exception e){leave("error","打开失败："+e.getMessage());}
     }
+    private void completeEpisode(){try{
+                sample();String rest=state.endEpisode(episodeToken,true),nextId=state.nextItem(currentId);stopPlayer(rest.isEmpty()?"completed":"completed_limit");
+                if(!rest.isEmpty()){library();showRestReminder(State.restMessage(rest));return;}
+                if(!nextId.isEmpty()&&active){String reason=state.statusSnapshot().optString("reason");if(reason.isEmpty())play(nextId);else{library();blockedPlayback(reason);}}else library();
+            }catch(Exception e){leave("error","下一集暂时不可用");}}
     private JSONObject resumePoint(int position){JSONObject point=new JSONObject();try{point.put("positionMs",position);}catch(Exception ignored){}return point;}
     private void startVideo(){try{
         if(!prepared||video==null||!active||announcing||seeking)return;
-        if(episodeToken.isEmpty()){JSONObject permit=state.beginEpisodeFromPosition(currentId,duration()>0?duration():playingItem.optLong("durationMs"),position());episodeToken=permit.getString("token");endingKind=permit.optString("ending");}
+        if(episodeToken.isEmpty()){String blocked=state.statusSnapshot().optString("reason");if(!blocked.isEmpty()){leave("limit",blocked);return;}JSONObject permit=state.beginEpisodeFromPosition(currentId,duration()>0?duration():playingItem.optLong("durationMs"),position());episodeToken=permit.getString("token");endingKind=permit.optString("ending");}
         if(!state.mayContinueEpisode(episodeToken,currentId)){leave("limit",state.statusSnapshot().optString("reason","休息时间到了"));return;}
         if(!endingKind.isEmpty()&&!warned){paused=false;announceLastEpisode();return;}
         if(creditMs<=0)creditMs=state.reserveEpisode(episodeToken,currentId,1000);

@@ -39,7 +39,7 @@ public class HttpServiceSecurityTest {
   }
   assertTrue(request("/api/login",body,"Origin: http://192.168.0.2:8765\r\n").startsWith("HTTP/1.1 200"));
  }
- @Test public void protectedEndpointsRequireAuthentication()throws Exception{for(String p:new String[]{"/api/family/settings","/api/state","/api/history/clear","/api/metadata/settings","/api/display/open-settings"})assertTrue(request(p,"{}","").startsWith("HTTP/1.1 401"));}
+ @Test public void protectedEndpointsRequireAuthentication()throws Exception{for(String p:new String[]{"/api/local/import","/api/local/status","/api/local/cancel","/api/files","/api/family/settings","/api/state","/api/history/clear","/api/metadata/settings","/api/display/open-settings"})assertTrue(request(p,"{}","").startsWith("HTTP/1.1 401"));}
  @Test public void crossOriginAndDuplicateHeadersFailClosed()throws Exception{assertTrue(request("/api/login","{}","Origin: https://evil.test\r\n").startsWith("HTTP/1.1 403"));assertEquals("",request("/api/login","{}","Host: evil.test\r\n"));assertTrue(request("/api/login","{}","Transfer-Encoding: chunked\r\n").startsWith("HTTP/1.1 400"));}
  @Test public void loginSessionAndSettingsBoundary()throws Exception{
   String login=request("/api/login","{\"password\":\"test-parent-password\"}","");assertTrue(login.startsWith("HTTP/1.1 200"));String cookie=login.split("Set-Cookie: ")[1].split(";")[0];

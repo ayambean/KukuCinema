@@ -14,7 +14,7 @@
 3. 需要 Xcode Command Line Tools，和原项目 Android/JDK 工具链。
 4. python3 scripts/package_desktop.py
    macOS 的 iconutil、codesign、hdiutil 需可正常调用。
-   输出 dist/酷酷影院-Mac-AppleSilicon-1.2.0beta1.dmg 与同名 sha256。
+   输出 dist/酷酷影院-Mac-AppleSilicon-1.2.0beta4.dmg 与同名 sha256。
 5. 回归：
    PYTHONPATH=.runtime/python python3 -m unittest discover -s tests -p 'test_*.py'
    python3 scripts/test.py
