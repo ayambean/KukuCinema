@@ -126,3 +126,69 @@ def enrich(library, relative, refresh=False, online=False):
         save_private(target,result)
         for old in sorted(cache.glob('*.json'),key=lambda p:p.stat().st_mtime)[:-256]:old.unlink(missing_ok=True)
         return result
+
+
+# Expanded lookup is a separate opt-in and cache namespace. The original TVmaze
+# contract remains valid for earlier clients and for households using local mode.
+_lookup_slots = threading.BoundedSemaphore(2)
+
+
+def expanded(library, relative='', query='', refresh=False):
+    from catalog import identity
+    from programmes import lookup_programme, title_query
+    if not isinstance(relative, str) or not isinstance(query, str) or len(query) > 260:
+        raise ValueError('Invalid programme name')
+    local, stamp = b'', ''
+    if relative:
+        fd = library.open_path(relative)
+        try:
+            st = os.fstat(fd)
+            stamp = str(st.st_mtime_ns) + ':' + str(st.st_size)
+        finally:
+            media_fs.close(fd)
+        parent = PurePosixPath(relative).parent
+        series_folder, _ = identity(relative)
+        # Several unrelated shows can share the unclassified root. Never derive
+        # an internet query from an arbitrary episode filename in that group.
+        if not query and series_folder:
+            # Preserve dates after a season suffix. Only walk up for a pure season subdirectory.
+            query = parent.parent.name if PurePosixPath(series_folder) == parent.parent else parent.name
+        if parent != PurePosixPath('.'):
+            local = local_poster(library, str(parent))
+            if not local and series_folder and PurePosixPath(series_folder) == parent.parent:
+                local = local_poster(library, series_folder)
+    elif not query:
+        raise ValueError('No programme name')
+    name, year = title_query(query)
+    token = json.dumps(['programmes-v2', str(library.root), relative, stamp, name, year,
+                        hashlib.sha256(local).hexdigest()], ensure_ascii=False)
+    cache = library.config_path.parent / 'metadata'
+    cache.mkdir(exist_ok=True, mode=0o700)
+    target = cache / (hashlib.sha256(token.encode()).hexdigest() + '.json')
+    with _lock:
+        if not refresh and target.exists():
+            try:
+                saved = json.loads(target.read_text())
+                ttl = 30*86400 if saved.get('matchStatus') == 'matched' else 6*3600
+                if saved.get('metadataVersion') == 2 and 0 <= time.time()-target.stat().st_mtime < ttl:
+                    return saved
+            except (OSError, AttributeError, ValueError):
+                pass
+    if not _lookup_slots.acquire(timeout=1):
+        raise ValueError('Programme lookup busy')
+    try:
+        result, art = lookup_programme(query, local)
+        if not art and relative:
+            art = frame(library, relative)
+            if art:
+                result.update(artSource='本地视频画面', wide=True)
+        result.update(posterBase64=base64.b64encode(art).decode('ascii'), updatedAt=int(time.time()*1000))
+        if not result['lookupUnavailable']:
+            from server import save_private
+            with _lock:
+                save_private(target, result)
+                for old in sorted(cache.glob('*.json'), key=lambda p:p.stat().st_mtime)[:-256]:
+                    old.unlink(missing_ok=True)
+        return result
+    finally:
+        _lookup_slots.release()

@@ -5,11 +5,11 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'desktop'))
 from tv_profiles import BRANDS,SYSTEMS,catalog
-VERSION='1.2.0beta4'
+VERSION='1.6.2beta3'
 RUNTIME_SHA='90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159'
 archive=ROOT/'build/python-3.14.10-embed-amd64.zip'
 assert hashlib.sha256(archive.read_bytes()).hexdigest()==RUNTIME_SHA,'Official runtime SHA-256 mismatch'
-stage=ROOT/'build/windows-package/KukuCinema'
+stage=ROOT/'build/windows-package-1.6.2beta3/KukuCinema'
 if stage.exists():shutil.rmtree(stage)
 stage.mkdir(parents=True)
 shutil.copy2(ROOT/'LICENSE' if (ROOT/'LICENSE').exists() else ROOT/'opensource/LICENSE',stage/'LICENSE')
@@ -28,7 +28,7 @@ for wheel in sorted((ROOT/'build/windows-wheels').glob('*.whl')):
 assert len(wheels)==11,'Unexpected Windows dependency set'
 for folder,names in {
     'desktop':['engine.py','ffmpeg_setup.py','tv_profiles.py','windows_service.py','windows_bridge.py','windows_install.py','WindowsSetup.ps1'],
-    'mac_library':['server.py','secure_gateway.py','catalog.py','metadata.py','media_tools.py','media_fs.py','discovery.py','windows_mdns.py'],
+    'mac_library':['server.py','secure_gateway.py','catalog.py','metadata.py','programmes.py','media_tools.py','media_fs.py','discovery.py','windows_mdns.py'],
     'tests':['test_cross_platform.py']}.items():
     target=stage/folder;target.mkdir()
     for name in names:shutil.copy2(ROOT/folder/name,target/name)
@@ -42,7 +42,7 @@ shutil.copy2(ROOT/'dist'/f'family-cinema-{VERSION}-share.apk',stage/f'酷酷影�
 (stage/'DEPENDENCIES.json').write_text(json.dumps({'python':'3.14.10','pythonSHA256':RUNTIME_SHA,'wheels':wheels},indent=2),encoding='utf-8')
 notices=stage/'THIRD_PARTY_NOTICES';notices.mkdir()
 shutil.copy2(runtime/'LICENSE.txt',notices/'Python-LICENSE.txt')
-extra=ROOT/'build/share-dmg/酷酷影院部署助手.app/Contents/Resources/THIRD_PARTY_NOTICES/Python-incorporated-software-licenses.txt'
+extra=ROOT/'build/share-dmg-1.6.2beta3/酷酷影院部署助手.app/Contents/Resources/THIRD_PARTY_NOTICES/Python-incorporated-software-licenses.txt'
 if extra.exists():shutil.copy2(extra,notices/extra.name)
 for dist in packages.glob('*.dist-info'):
     for p in dist.rglob('*'):

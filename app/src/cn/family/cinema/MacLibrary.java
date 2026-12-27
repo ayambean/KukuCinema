@@ -17,7 +17,7 @@ final class MacLibrary {
     }
     static JSONObject request(String base,String endpoint,String token,JSONObject body) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(address(base)+endpoint).openConnection(Proxy.NO_PROXY);
-        c.setConnectTimeout(4000);c.setReadTimeout(endpoint.equals("/v1/metadata")?45000:endpoint.equals("/v1/thumbnail")?22000:endpoint.equals("/v1/preview")?35000:7000);c.setInstanceFollowRedirects(false);
+        c.setConnectTimeout(4000);c.setReadTimeout(endpoint.equals("/v1/metadata")?45000:endpoint.equals("/v1/thumbnail")?22000:endpoint.equals("/v1/preview")?35000:endpoint.equals("/v1/chapters")?10000:7000);c.setInstanceFollowRedirects(false);
         c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");
         if(!token.isEmpty())c.setRequestProperty("Authorization","Bearer "+token);
         byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(bytes.length);

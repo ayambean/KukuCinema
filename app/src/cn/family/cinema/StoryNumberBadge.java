@@ -5,7 +5,7 @@ import android.graphics.*;
 import android.view.*;
 import android.widget.FrameLayout;
 
-/** Non-interactive bear sticker; the number is the position in the whole current list. */
+/** Non-interactive bear sticker; the caller supplies a fixed number or list position. */
 final class StoryNumberBadge extends View {
     final int number;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -1,118 +1,90 @@
-# 酷酷影院 · Kuku Cinema
+# Kuku Cinema · 酷酷影院
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) · **English**　|　[Release history](#release-history) · [Report TV compatibility](https://github.com/ayambean/KukuCinema/issues/new?template=compatibility.yml)
 
-A children's video player for the home local network, primarily installed on Android-based TVs. It is designed for families with children aged 18 months and older, providing viewing controls, content management, and related features. Its ad-free in-app experience is intended to help children stay focused.
+**Parents choose the library. Kids choose a story with the remote.** Kuku Cinema is an open-source Android TV player. Children see only approved titles inside the app, with no ads inserted by the player. Parents can let the current episode finish before a break.
 
-Parents set up the entire content library, choose which cartoons are available, and define viewing rules. Children use the TV remote to browse, resume, and play approved content.
+**[Download the TV APK](https://github.com/ayambean/KukuCinema/releases/download/v1.6.2beta3/family-cinema-1.6.2beta3-share.apk)** · [Getting started](#getting-started) · [Mac and Windows library](#computer-library) · [All files and checksums](https://github.com/ayambean/KukuCinema/releases/tag/v1.6.2beta3)
 
-A home computer or NAS can serve as storage for the media server. The TV runs the player, while parents use a browser on a phone or computer to manage content and viewing behavior. This project does not provide movie downloads or streaming-service accounts.
+**1.6.2beta3 public beta** · Android 8+ TV or box · Bring your own videos · For phone transfers or USB playback, install just the TV APK. The app interface is in Chinese.
 
-**Latest update: 1.2.0beta4 sharing test release (December 9, 2026).** The Apple Silicon Mac package has undergone some testing on real hardware. The Windows x64 package has been assembled and statically checked, but still needs testing on Windows hardware. The brand selector provides installation guidance, and some TV models have been tested. Bug reports and suggestions are welcome—help us improve the project together.
+![Kids home screen with bedtime stories, a resume point and estimated lengths](docs/screenshots/kids-home.png)
 
-## Why Kuku Cinema?
+*The kids home screen shows sample stories. Upgrades keep your previous home screen. Switch under Cinema settings → Child's TV experience (影院设置 → 孩子的电视体验).*
 
-**A small home cinema with content chosen by parents and controls children can use.** Choose the cartoons and viewing rules first, then hand over the remote without asking children to browse a recommendation feed.
+## From picking a story to taking a break
 
-| What you need | How Kuku Cinema helps |
-| --- | --- |
-| Only parent-approved content | Approve series, seasons, folders, or individual episodes. Children see only the approved playlist, with no ads inserted by this app. |
-| No computer running all day | **TV / USB mode** plays files the TV can read directly. Local playback needs neither a computer service nor internet access; phone management still needs the same LAN. |
-| A gentler end to viewing | When the rules allow, announce that this is the last episode, let it finish, then stop autoplay. Trying to choose content during a break also triggers a reminder. |
-| Easy navigation and resume | Browse posters and seasons with the remote, scroll through episodes, resume from a saved position, and use continuous playback. |
-| Visibility for parents | See current playback and daily records with start, end, and viewing duration. Manage from a phone, computer, or the TV's parent interface. |
-| A library stored on a computer | Mac / Windows services expose only the selected folder, with playlists of up to 10,000 episodes. Paired devices use signed discovery to handle LAN address changes. |
-| A family-friendly interface | Day/night colors, preview cards, optional cover numbering, session-level volume leveling, and an exit password. The parent HTTPS gateway supports passkey setup. |
+| Send a video from your phone | Set viewing hours | Control playback from another room |
+| --- | --- | --- |
+| <img src="docs/screenshots/phone-inbox.png" width="240" alt="A video waiting for approval in the TV inbox"> | <img src="docs/screenshots/phone-schedule.png" width="240" alt="Separate weekday, weekend and holiday schedules"> | <img src="docs/screenshots/phone-remote.png" width="240" alt="Mobile controls for pausing, skipping and granting extra time"> |
+| Transfer a file in a browser on the same LAN. Children can watch it after you approve it. | Set separate schedules for weekdays, weekends and holidays. Pick stories for bedtime. | See the estimated finish time, pause playback or grant one extra episode. |
 
-[Download the latest test release](https://github.com/ayambean/KukuCinema/releases/tag/v1.2.0beta4) · [Getting started](#getting-started) · [Release history](#latest-release-and-history)
+**What fits in eight minutes?** The kids home screen suggests up to three approved episodes. For a partially watched story, only the remaining runtime counts. Parents can require a new episode to fit the available time or allow a few extra minutes. During playback, choose “Take a break after this episode” to stop autoplay when it ends.
 
-## Latest release and history
+![Daytime bear break screen showing an example next viewing time of 6:30 pm](docs/screenshots/bear-break.png)
 
-This public release is **1.2.0beta4-share**, combining the beta2 and beta3 features with the beta4 fix. The previous public release was beta1.
-
-| Version | Changes |
-| --- | --- |
-| **beta4 · This release** | Fixes resume playback jumping back to the beginning on some videos with sparse keyframes, using more accurate seeking. |
-| beta3 · Included | Announces a break after the final episode and stops autoplay. Selecting a poster, episode, or history entry during a break also triggers a reminder; repeated clicks do not overlap speech, and reminders do not consume viewing time. |
-| beta2 · Included | Adds batch TV / USB import, folder and season grouping, background duration analysis, and static thumbnails. Volume identifiers and relative paths allow files to be located again when the same storage volume is remounted. |
-| beta1 · Previous public release | Mac / Windows deployment assistants, TV-brand installation guidance, FFmpeg download help and detection, plus optional cover numbering, volume leveling, and an exit password. |
-
-**Validation scope:** The same feature code has been tested on a TCL Android 9 TV for local import, playback while the computer service is offline, precise resume, and stopping autoplay at a break. The public sharing edition uses the TV's offline TTS engine, so voices depend on the device; text reminders are used when no offline Chinese voice is available. Physical USB unplug/replug behavior, scoped storage on newer Android versions, native Windows operation, and other TV models still need testing. See the [release notes](https://github.com/ayambean/KukuCinema/releases/tag/v1.2.0beta4) for this release's checks.
-
-**Upgrading:** Install the APK from the same release source over the previous public version to retain accounts, playlists, and rules. Do not uninstall first. The computer assistants include the updated APK. If installation fails because of a signature mismatch, check its source before clearing any data.
-
-## Interface preview
-
-These screenshots show the application running. TV screenshots were captured on a real TV; the mobile parent interface uses test content. Posters and video frames illustrate the interface only; the software does not include these videos.
-
-### TV home screen · Dark mode
-
-The home screen brings together the poster wall, continue-watching panel, network connection, and server status. Screenshot version: 1.2.0beta1.
-
-![Kuku Cinema TV home screen with a dark poster wall and continue-watching panel](docs/screenshots/tv-home-dark.png)
-
-### Seasons and episodes · Dark and light modes
-
-The interface also supports switching automatically between dark and light modes based on the time.
-
-### Mobile parent interface
-
-Manage approved programs, check playback status, and use the bottom navigation to switch between playback controls, viewing records, and time rules. This screenshot is from the 1.2.0beta1 browser test interface and uses sample programs.
-
-<img src="docs/screenshots/parent-mobile.png" alt="Kuku Cinema mobile parent interface with program management and fixed bottom navigation" width="320">
-
-[View screenshot details and original images](docs/screenshots/README.en.md)
+*When the next viewing time is known, the bear tells children when they can watch again. This example uses a test schedule. [Screenshot sources, real TV poster wall and episode browser](docs/screenshots/README.en.md)*
 
 ## Getting started
 
-### Option 1: TV storage / USB only (no computer library required)
+1. **Install on the TV.** Check that your TV or box accepts Android APKs. Copy the [TV installer](https://github.com/ayambean/KukuCinema/releases/download/v1.6.2beta3/family-cinema-1.6.2beta3-share.apk) to USB and open it in the TV file manager. Non-Android systems such as Tizen, webOS and VIDAA need a compatible external box.
+2. **Create a parent account.** Open Parent management (家长管理). On a phone connected to the same home network, scan the QR code or enter the displayed address. Use the TV pairing code to set a password. Save viewing hours and limits under Time rules (时间规则). Check the TV clock and date.
+3. **Try one episode.** Pick a source under Sources (片源选择) using the table below. On the TV, select a title with the arrow keys and press OK to play. Press Back and reopen the episode to try resume.
 
-1. Download `family-cinema-1.2.0beta4-share.apk` from the release and install it on an Android 8+ TV / box that permits APK installation.
-2. Follow the TV's first-run instructions to create a parent account, then save the viewing rules. Use the LAN address displayed on the TV for phone management, or open detailed management on the TV itself.
-3. Place your own videos in shared storage or a USB drive readable by the TV. Grant read access when prompted, then select files or folders under “Sources → TV / USB” (片源选择 → 从本机 / U 盘选片) and add them to the playlist.
-4. Return to the cinema and play an episode. Keep the TV's system clock correct. Local-only playback does not require computer-library setup; phone management still requires the same LAN.
-
-Local sources currently use static thumbnails, without the short previews generated by the computer service. H.264/AAC MP4 is recommended; actual support depends on the TV's decoders and storage permissions.
-
-### Option 2: Store videos on a computer and play them on the TV
-
-1. Download the original package for your computer and its SHA-256 checksum file from [GitHub Releases](https://github.com/ayambean/KukuCinema/releases/tag/v1.2.0beta4). Use the DMG for Apple Silicon Macs. On Windows 10/11 x64, download the ZIP and extract it completely.
-2. Open the deployment assistant and select your TV brand. **Follow the instructions to check the TV's operating system before selecting it.** If unsure, leave it set to “Unknown” (未知). Continue only after confirming Android 8 or later and permission to install APKs.
-3. Leave the computer address as `auto`. Find the TV's IP address in its network details. Select a dedicated video folder, then save and start the library service.
-4. Export the APK to a USB drive, install it through the TV's file manager, and open the app. On your phone, use the address and pairing code displayed on the TV to create a parent account.
-5. In the parent interface, enter the separate computer-library address and pairing code. Add programs, set viewing rules, and play an episode to verify the setup.
-
-Detailed instructions: [Cross-platform installation guide](desktop/跨平台安装教程.html) (Chinese; download and open in a browser) · [Validation scope](desktop/跨平台验收说明.html) (Chinese) · [Build instructions](BUILDING.md) (Chinese)
-
-| Device | Requirements and limitations |
+| Where your videos are | How to add them |
 | --- | --- |
-| TV / TV box | Android 8+, APK installation allowed, and a remote with directional, confirm, and back buttons. Video codec support depends on the device. |
-| Non-Android TV | Tizen, webOS, VIDAA, and similar systems cannot install this APK directly. Connect a compatible external Android TV box instead. |
-| Mac | The package targets Apple Silicon and macOS 14+. No Intel Mac package is provided. |
-| Windows | The package targets Windows 10/11 x64. Task Scheduler, WinForms, NTFS, and firewall behavior still require testing on Windows hardware. |
-| Network | Phone management and computer media use the same trusted LAN. Computer media requires the computer to be powered on, logged in, and connected; local sources do not depend on its service. |
+| Phone | Open Wireless transfer → Select video (手机无线传片 → 选择视频) and keep the page open. Select the uploaded video and tap Add to playlist (加入片单). Up to 4 GB per file. Reselect the same file to resume an interrupted upload. Keep the original. |
+| TV storage, USB or external drive | Allow storage access when prompted. Under 从本机 / U 盘选片, select files or folders and tap 加入片单. New files require separate approval. Storage permissions and decoders vary by TV. H.264/AAC MP4 is recommended. |
+| Computer or NAS folder mounted on a computer | Set up the computer library below, pair it and approve series, seasons or episodes. |
 
-## Features
+Local playback works without a computer service or internet connection. Parents can also open detailed management on the TV with the remote and enter their password. No movies, streaming accounts or content subscriptions are included.
 
-- Batch import of TV / USB files and folders, static thumbnails, and background duration analysis. Local and computer sources use the same viewing rules.
+## Computer library
 
-- Series, season, and episode management; a poster wall; resume playback; continuous playback; and viewing records grouped by day.
-- Daily and per-session viewing limits, allowed time windows, and rest intervals to help children develop good viewing habits.
-- When the conditions are met, let the current episode finish before taking a break, providing a gentler transition for children.
-- FFmpeg is an optional computer-side tool for duration analysis, screenshots, and previews. It is not bundled. Once installed, it enables thumbnail extraction and previews. The assistant provides download guidance and automatic path detection; nothing needs to be installed on the TV.
-- The computer library exposes only the selected folder. Paired devices use signed discovery to handle DHCP address changes, helping with some changes to server and TV IP addresses. For day-to-day use, fixed IP addresses for both devices are recommended.
-- The parent interface supports local HTTPS and passkeys. On iPhone, Face ID can be used after the initial certificate setup.
-- The sharing edition uses the TV's offline text-to-speech engine and does not include the developer household's voice recordings or videos.
-- Optional cover numbering, per-playback-session volume leveling, and an in-app exit password are newly available and disabled by default. Volume leveling depends on Android audio-effect support and does not change the system volume.
+| Computer | Installer | Compatibility |
+| --- | --- | --- |
+| Mac | [Download DMG](https://github.com/ayambean/KukuCinema/releases/download/v1.6.2beta3/KukuCinema-Mac-AppleSilicon-1.6.2beta3.dmg) | Apple Silicon, macOS 14+. Locally signed, without Apple notarization. |
+| Windows | [Download ZIP](https://github.com/ayambean/KukuCinema/releases/download/v1.6.2beta3/KukuCinema-Windows-x64-1.6.2beta3.zip) | Experimental Windows 10/11 x64. Extract fully and run 安装.cmd. Statically checked, pending native Windows testing. No Authenticode signature. |
 
-## Limitations
+Open the deployment assistant and follow the brand guide to check your TV system. Leave the computer address on `auto` and enter the IP from the TV's network details. Select a dedicated video folder, save and start the service. Enter the **computer library address and computer pairing code** in the parent interface. The computer code differs from the TV code used to create the parent account.
 
-In-app restrictions are not a TV-wide child lock. The system home screen, other apps, HDMI inputs, and system settings may still allow users to leave the cinema. Startup behavior, Wi-Fi reconnection, and brightness control depend on manufacturer permissions. The sharing edition does not include the private default-home-screen compatibility helper.
+- Keep the computer awake and logged in to stream its library. Paired devices try to rediscover changed addresses. Cache approved episodes on the TV in advance for offline viewing.
+- Optional FFmpeg runs on the computer for duration analysis, thumbnails and short previews. The assistant provides download guidance and path detection. TV-local sources use static thumbnails.
+- With online matching enabled, the computer can look up artwork and Chinese descriptions by title and year from program websites, TVmaze and Wikipedia. You can also upload your own landscape cover.
 
-TV and media endpoints still use HTTP on the local network; HTTPS is used for the parent's passkey login endpoint. Do not forward these ports to the public internet. Passwords, viewing records, library paths, and pairing keys remain on the household's devices. Optional metadata lookup contacts external services; see the privacy notice. The installation packages currently have neither Apple Developer ID notarization nor Windows Authenticode signing.
+Download the [installation guide](desktop/跨平台安装教程.html) and [validation notes](desktop/跨平台验收说明.html) to open them in a browser (Chinese). Both computer packages include the same TV APK.
+
+## Everyday features
+
+- **Find a story.** Favorites, watch later, tonight's list, bedtime stories, fixed numbering and remote safeguards. Split a long video by chapter or timestamp without editing the original. Playlists support up to 10,000 episodes.
+- **Keep your place.** Daily history and resume points are stored separately. Send an episode from your phone and confirm it on the TV before playback.
+- **Plan viewing.** Daily and per-session limits, rest intervals, day-specific schedules and temporary extensions. The release uses the TV's offline Chinese voice, with text reminders when unavailable.
+- **Maintain and move a library.** Find unavailable files and relink them while keeping progress. Migration backups use a separate passphrase. Videos, cover files, login and pairing credentials, and detailed history are excluded.
+- **Customize the experience.** Day/night themes, spoken titles, volume leveling and an exit password. Volume leveling depends on device support and leaves the system volume unchanged.
+
+## Release history
+
+**[1.6.2beta3 · December 27, 2026](docs/releases/v1.6.2beta3.md)** is the next public beta after [1.2.0beta4](docs/releases/v1.2.0beta4.md). It includes the following milestones.
+
+| Version | Highlights |
+| --- | --- |
+| 1.6.2 | [Break cards and previews](docs/releases/v1.6.2beta3.md), [source checks and retry](docs/releases/v1.6.2beta2.md), [optional artwork and description matching](docs/releases/v1.6.2beta1.md) |
+| [1.6.1](docs/releases/v1.6.1beta1.md) | Switch categories by moving focus and customize landscape covers |
+| [1.6.0](docs/releases/v1.6.0beta3.md) | Kids home screen, schedules, mobile remote, offline cache and encrypted migration |
+| [1.3](docs/releases/v1.3.0beta1.md) | Phone transfers, independent resume points, virtual episodes and bear breaks |
+
+Stop playback, keep a backup, install the APK over the existing app from the same source and refresh the parent page. Keep the original app and data if the signature does not match. Update the computer service as well to use the new opt-in online metadata feature.
+
+## Privacy and compatibility
+
+Use only on a trusted home LAN. TV management and video transfers use HTTP. Do not forward ports to the public internet. The optional computer HTTPS gateway supports passkeys, including Face ID on iPhone after you configure your home certificate. HTTPS between the phone and computer does not cover the computer-to-TV connection.
+
+Viewing rules apply inside the app. They cannot lock the system home screen, other apps or HDMI. Autostart, Wi-Fi recovery, brightness controls and storage access depend on the TV. The public build excludes the private home-screen helper. Selected workflows were tested on a TCL Android 9 TV using the household build. Other models, newer Android storage restrictions and physical USB reconnection still need testing.
 
 ## Contributing
 
-When reporting compatibility, include the TV brand and model, operating system version, app version, and steps to reproduce the issue. See the [contribution guide](CONTRIBUTING.md), [security guidance](SECURITY.md), and [third-party notices](THIRD_PARTY.md) (currently in Chinese).
+[Share your TV model and playback results](https://github.com/ayambean/KukuCinema/issues/new?template=compatibility.yml), whether playback worked or you got stuck. Omit pairing codes, private network addresses, certificates and personal history. Report security concerns privately using the [security guide](SECURITY.md).
 
-The project's original code is licensed under [MIT](LICENSE). Third-party runtime components retain their own licenses. This license does not grant rights to film or television content, third-party posters, or trademarks.
+[Contributing](CONTRIBUTING.md) · [Build from source](BUILDING.md) · [Third-party notices](THIRD_PARTY.md) · [MIT license](LICENSE)
+
+The original code is MIT-licensed. Third-party libraries, videos, artwork and trademarks remain subject to their owners' rights.

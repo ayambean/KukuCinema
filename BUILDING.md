@@ -36,6 +36,19 @@ Mac / Linux 的 Java 核心测试另需 Maven Central 的 `org.json:json:2024030
 
 **保管好签名密钥。** 新密钥不能覆盖其他人的已签名安装包；不要为解决签名冲突直接卸载有数据的影院。发布维护者需使用持续一致的签名身份，先做应用数据备份和迁移安排。
 
+## 1.6 交互回归
+
+先完成分享版 APK 构建并运行核心测试。电脑片库集成测试只使用临时片库。带章节的用例需要能在 PATH 中找到 FFmpeg。
+
+```sh
+python3 scripts/test_mac_integration.py --chapters
+python3 scripts/test_discovery_integration.py
+python3 scripts/test_network_runtime.py --share
+python3 scripts/test_new_family.py --share
+```
+
+第三条命令需要 Node.js、Playwright、Chrome 和 WebKit。测试只在本机临时回环端口上运行，每组独立分配，结束后自动释放。把 Robolectric 及其运行依赖放进 `build/tv-ui-deps`，其中应包含所需 AAR 解出的 classes.jar。将 `KUKU_MAVEN_REPO` 指向本地 Maven 缓存目录。测试从已签名 APK 内加载管理页面，用临时目录模拟电视，覆盖传片、计划与作息、跨页折叠及撤销、模拟播放器遥控和加密迁移。无需访问家庭账户或真实电视。
+
 ## 电脑安装包
 
 完整固定版本及工具布局见 `desktop/BUILD.txt`。Mac：官方 Python 隔离运行时、PyInstaller、Swift / AppKit、codesign 和 hdiutil。Windows：官方嵌入式 Python x64、锁定版本 wheels 与 WinForms；可以在 Mac 组装，但必须再到 Windows 实测。

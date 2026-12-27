@@ -9,17 +9,24 @@ import org.json.*;
 /** Playback-only audit log; quota reservations are deliberately not counted as watched time. */
 final class WatchLog {
     private final AtomicFile disk;
+    private PlaybackBookmarks bookmarks;
     private JSONArray records=new JSONArray();
     private JSONObject active;
     private long lastSave;
-    WatchLog(File directory)throws Exception{
+    private boolean removedWhilePlaying;
+    private volatile long cleared;
+    long clearRevision(){return cleared;}
+    WatchLog(File directory)throws Exception{this(directory,"progress-v1");}
+    WatchLog(File directory,String slot)throws Exception{
         disk=new AtomicFile(new File(directory,"watch-history.json"));
         try{records=new JSONArray(new String(disk.readFully(),StandardCharsets.UTF_8));}catch(FileNotFoundException e){}
         boolean recovered=false;
         for(int i=0;i<records.length();i++){JSONObject r=records.getJSONObject(i);if(r.optLong("endedAt")==0){r.put("endedAt",r.optLong("lastSeenAt",r.optLong("startedAt"))).put("endEstimated",true).put("endReason","interrupted").put("status","ended");event(r,"interrupted",r.optLong("endedAt"),"异常退出；结束时间为最后一次记录时间");recovered=true;}}
+        bookmarks=new PlaybackBookmarks(directory,records,slot);
         if(recovered)save();
     }
     private void save()throws Exception{
+        if(active!=null&&!removedWhilePlaying)bookmarks.update(active,true);
         long cutoff=System.currentTimeMillis()-90L*86400000;JSONArray trimmed=new JSONArray();int start=Math.max(0,records.length()-1000);
         for(int i=start;i<records.length();i++){JSONObject r=records.getJSONObject(i);if(r==active||r.optLong("startedAt")>=cutoff)trimmed.put(r);}records=trimmed;
         FileOutputStream out=null;try{out=disk.startWrite();out.write(records.toString().getBytes(StandardCharsets.UTF_8));disk.finishWrite(out);lastSave=android.os.SystemClock.elapsedRealtime();}catch(Exception e){if(out!=null)disk.failWrite(out);throw e;}
@@ -28,12 +35,15 @@ final class WatchLog {
         JSONArray events=r.optJSONArray("events");if(events==null){events=new JSONArray();r.put("events",events);}
         if(events.length()<200)events.put(new JSONObject().put("type",type).put("at",time).put("positionMs",r.optLong("positionMs")).put("detail",detail));else r.put("eventsTruncated",true);
     }
-    synchronized void begin(JSONObject item,String seriesTitle,int position,int duration)throws Exception{
+    synchronized void begin(JSONObject item,String seriesTitle,int position,int duration)throws Exception{begin(item,seriesTitle,position,duration,false);}
+    private void begin(JSONObject item,String seriesTitle,int position,int duration,boolean preview)throws Exception{
         if(active!=null)finish("switch",active.optInt("positionMs"));
+        removedWhilePlaying=false;
         long now=System.currentTimeMillis();active=new JSONObject().put("id",UUID.randomUUID().toString()).put("itemId",item.getString("id")).put("title",item.optString("title")).put("series",seriesTitle).put("episode",SeriesCatalog.episode(item.optString("title"))).put("startedAt",now).put("endedAt",0).put("lastSeenAt",now).put("watchedMs",0).put("positionMs",position).put("durationMs",duration).put("timezone",TimeZone.getDefault().getID()).put("status","playing");
+        if(preview)active.put("preview",true);
         records.put(active);event(active,"play",now,"");save();
     }
-    synchronized void beginPreview(JSONObject item,String series,int position,int duration)throws Exception{begin(item,series,position,duration);active.put("preview",true);save();}
+    synchronized void beginPreview(JSONObject item,String series,int position,int duration)throws Exception{begin(item,series,position,duration,true);}
     synchronized boolean isActive(){return active!=null;}
     synchronized JSONObject currentPlayback()throws Exception{
         if(active==null)return null;
@@ -60,19 +70,63 @@ final class WatchLog {
         // A replaced/shortened file must not seek beyond its new duration.
         return position>0&&position<actualDuration?(int)Math.min(Integer.MAX_VALUE,position):0;
     }
-    synchronized JSONArray recent(JSONArray approved,int limit)throws Exception{
-        Set<String> allowed=new HashSet<>(),seen=new HashSet<>();
-        for(int i=0;i<approved.length();i++)allowed.add(approved.getJSONObject(i).optString("id"));
-        JSONArray result=new JSONArray();long cutoff=System.currentTimeMillis()-90L*86400000;
-        for(int i=records.length()-1;i>=0&&result.length()<limit;i--){JSONObject r=records.getJSONObject(i);String id=r.optString("itemId");
-            if(r.optBoolean("preview")||!allowed.contains(id)||seen.contains(id)||r.optLong("startedAt")<cutoff)continue;
-            // A failed open at 00:00 must not erase an earlier useful checkpoint.
-            if(!completed(r)&&r.optLong("positionMs")<=0&&r.optLong("watchedMs")<=0)continue;
-            seen.add(id);JSONObject point=new JSONObject().put("itemId",id).put("positionMs",Math.max(0,r.optLong("positionMs"))).put("durationMs",Math.max(0,r.optLong("durationMs"))).put("lastSeenAt",r.optLong("lastSeenAt",r.optLong("startedAt"))).put("completed",completed(r)).put("endReason",r.optString("endReason"));result.put(point);
-        }return result;
+    synchronized String homeId(Set<String> approved){return bookmarks.homeId(approved);}
+    synchronized JSONArray recent(JSONArray approved,int limit)throws Exception{return bookmarks.recent(approved,limit);}
+    synchronized Map<String,JSONObject> points(){return bookmarks.snapshot();}
+    synchronized JSONObject point(String id)throws Exception{return bookmarks.point(id);}
+    /**
+     * Re-project bookmarks in source time. A range is complete only when every
+     * second is covered by already completed parts. Unknown gaps stay unwatched.
+     * Retain the newest unfinished position inside each newly created range.
+     */
+    synchronized void repartition(List<JSONObject> previous,JSONArray replacement,long total)throws Exception{
+        Set<String> obsolete=new HashSet<>();
+        Map<String,JSONObject> saved=new HashMap<>();
+        for(JSONObject old:previous){
+            String id=old.getString("id");obsolete.add(id);
+            JSONObject point=bookmarks.point(id);
+            if(point!=null)saved.put(id,point);
+        }
+        List<JSONObject> mapped=new ArrayList<>();
+        for(int i=0;i<replacement.length();i++){
+            JSONObject item=replacement.getJSONObject(i);String id=item.getString("id");
+            if(obsolete.remove(id))continue; // Same interval, including title-only edits.
+            long from=VirtualEpisodes.start(item),to=VirtualEpisodes.split(item)?VirtualEpisodes.end(item):total;
+            long prefix=from,prefixTime=0,at=-1,seen=-1;
+            for(JSONObject old:previous){
+                JSONObject p=saved.get(old.getString("id"));if(p==null)continue;
+                long begin=VirtualEpisodes.start(old),end=VirtualEpisodes.split(old)?VirtualEpisodes.end(old):total;
+                if(begin>=to||end<=from)continue;
+                long time=p.optLong("lastSeenAt");
+                if(p.optBoolean("completed")){
+                    if(begin<=prefix&&end>prefix){prefix=Math.min(to,end);prefixTime=Math.max(prefixTime,time);}
+                }else{
+                    long position=begin+p.optLong("positionMs");
+                    if(position>=from&&position<to&&position<end&&time>=seen){at=position;seen=time;}
+                }
+            }
+            boolean complete=prefix==to;
+            if(at<0&&prefix==from)continue;
+            if(complete||at<0){at=prefix;seen=prefixTime;}
+            mapped.add(new JSONObject().put("itemId",id).put("durationMs",to-from).put("positionMs",at-from)
+                .put("lastSeenAt",seen).put("endReason",complete?"completed":"mapped"));
+        }
+        bookmarks.replaceRanges(obsolete,mapped);
     }
-    synchronized void clear()throws Exception{
-        if(active!=null)throw new IllegalStateException("请先停止电视播放，再清除观看记录");
+    synchronized void forget(Collection<String> ids)throws Exception{
+        if(active!=null&&ids.contains(active.optString("itemId")))removedWhilePlaying=true;
+        bookmarks.forget(ids);
+    }
+    synchronized PlaybackBookmarks use(PlaybackBookmarks replacement){
+        PlaybackBookmarks old=bookmarks;bookmarks=replacement;cleared++;return old;
+    }
+    synchronized void clear()throws Exception{clear("all");}
+    synchronized void clear(String scope)throws Exception{
+        if(active!=null)throw new IllegalStateException("请先停止电视播放，再清除记录");
+        if(!Arrays.asList("history","progress","all").contains(scope))throw new IllegalArgumentException("请选择清理范围");
+        cleared++;
+        if(!scope.equals("history"))bookmarks.clear();
+        if(scope.equals("progress"))return;
         JSONArray previous=records;records=new JSONArray();try{save();}catch(Exception e){records=previous;throw e;}
     }
     synchronized JSONObject report(long from,long until,int offset,int limit)throws Exception{

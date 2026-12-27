@@ -194,17 +194,24 @@ class Library:
     def signature(self, relative):
         return hmac.new(bytes.fromhex(self.config['secret']), relative.encode('utf-8'), hashlib.sha256).hexdigest()
 
-    def resolve(self, paths):
+    def resolve(self, paths, allow_missing=False):
         if not isinstance(paths, list) or not paths or len(paths) > 300:
             raise ValueError('每次选择 1–300 个视频')
         result = []
         for relative in dict.fromkeys(paths):
-            fd = self.open_path(relative)
-            info = os.fstat(fd)
-            media_fs.close(fd)
+            try:
+                fd = self.open_path(relative)
+            except (OSError, ValueError):
+                if allow_missing:
+                    continue
+                raise
+            try:
+                info = os.fstat(fd)
+            finally:
+                media_fs.close(fd)
             cached = self.catalog_index.cache.get(relative,{}) if self.catalog_index else {}
             duration = cached.get('durationMs') if cached.get('stamp') == [info.st_mtime_ns,info.st_size] else None
-            result.append({'durationMs':duration,'path': relative, 'title': PurePosixPath(relative).stem,
+            result.append({'durationMs':duration,'size':info.st_size,'path': relative, 'title': PurePosixPath(relative).stem,
                            'streamPath': '/stream/' + self.signature(relative) + '/' + quote(relative, safe='/')})
         return {'items': result}
 
@@ -326,18 +333,25 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == '/v1/catalog':
                 self.reply(200, lib.catalog(bool(body.get('refresh')), max(0,min(10000,int(body.get('offset',0))))))
             elif self.path == '/v1/resolve':
-                self.reply(200, lib.resolve(body.get('paths')))
+                self.reply(200, lib.resolve(body.get('paths'), allow_missing=body.get('allowMissing') is True))
+            elif self.path == '/v1/chapters':
+                from media_tools import chapter_marks
+                self.reply(200,chapter_marks(lib,body.get('path','')))
             elif self.path == '/v1/thumbnail':
                 from media_tools import thumbnail
                 import base64
-                self.reply(200, {'image': base64.b64encode(thumbnail(lib, body.get('path',''))).decode()})
+                self.reply(200, {'image': base64.b64encode(thumbnail(lib,body.get('path',''),body.get('offsetMs'))).decode()})
             elif self.path == '/v1/preview':
                 from media_tools import preview_clip
                 import base64
                 self.reply(200, {'clip': base64.b64encode(preview_clip(lib, body.get('path',''))).decode()})
             elif self.path == '/v1/metadata':
-                from metadata import enrich
-                self.reply(200, enrich(lib, body.get('path',''), bool(body.get('refresh')), online=body.get('online') is True))
+                from metadata import enrich, expanded
+                if body.get('expanded') is True and body.get('online') is True:
+                    result = expanded(lib, body.get('path',''), body.get('query',''), body.get('refresh') is True)
+                else:
+                    result = enrich(lib, body.get('path',''), bool(body.get('refresh')), online=body.get('online') is True)
+                self.reply(200, result)
             else:
                 self.reply(404, {'error': '未找到'})
         except PermissionError:
@@ -354,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
         self._read_deadline.cancel()
         if self.path == '/health':
             discovery = getattr(self.server, 'discovery', None)
-            self.reply(200, {'ok': True, 'service': 'family-library', 'version': '0.6.0',
+            self.reply(200, {'ok': True, 'service': 'family-library', 'version': '0.6.0', 'programmeMetadata': 2,
                             'discoveryReady': bool(discovery and discovery.socket)})
             return
         if self.path in ('/setup','/cinema-home-ca.cer'):

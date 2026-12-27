@@ -42,6 +42,11 @@ class MacLibraryTest(unittest.TestCase):
 
     def auth(self):return {'Authorization':'Bearer '+self.token}
 
+    def test_chapters_obey_pairing_and_root(self):
+        self.assertEqual(self.request('/v1/chapters',{'path':'第2集.mp4'})[0],401)
+        self.assertEqual(self.request('/v1/chapters',{'path':'../outside.mp4'},self.auth())[0],400)
+        self.assertEqual(self.request('/v1/thumbnail',{'path':'第2集.mp4','offsetMs':-1},self.auth())[0],400)
+
     def test_pairing_and_authentication(self):
         self.assertEqual(self.request('/v1/list',{})[0],401)
         status,_,body=self.request('/v1/pair',{'code':self.code});self.assertEqual(status,200)

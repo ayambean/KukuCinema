@@ -64,7 +64,9 @@ class Gateway:
         if not location:raise ValueError('尚未找到电视，请打开酷酷影院并等待自动连接')
         parsed=urlsplit(location)
         if not private_ip(parsed.hostname) or parsed.port!=8765:raise ValueError('电视地址未通过验证')
-        c=http.client.HTTPConnection(parsed.hostname,8765,timeout=12)
+        # Match the TV's metadata read budget, including its optional local still extraction.
+        timeout=52 if path in ('/api/metadata/preview','/api/series/enrich') else 12
+        c=http.client.HTTPConnection(parsed.hostname,8765,timeout=timeout)
         headers={'Host':parsed.netloc}
         if cookie:headers['Cookie']=cookie
         if body is not None:headers['Content-Type']='application/json';body=json.dumps(body,ensure_ascii=False).encode()

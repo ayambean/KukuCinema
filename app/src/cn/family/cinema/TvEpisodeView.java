@@ -12,19 +12,23 @@ import java.util.*;
 /** A/C episode browser: continuous recycled grid, bounded season strip, identical day/night geometry. */
 final class TvEpisodeView extends LinearLayout {
     interface Actions {
+        default void save(String id){}
+        default JSONObject point(String id)throws Exception{return null;}
         default boolean showNumbers(){return false;}
+        default boolean fixedNumbers(){return false;}
         void back();void season(int number);void selected(int index);void play(String id);
         void artwork(ImageView image,String id);void focusPreview(String id,FrameLayout image);void stopPreview();
     }
     private final Actions actions;private final boolean night;private final int ink,muted,surface,accent;private final float fontScale;
     final TextView statusView;private TvScrollGrid grid;
-    TvEpisodeView(Context context,JSONObject group,JSONArray episodes,JSONArray history,int selectedSeason,int initialIndex,boolean night,String version,Actions actions)throws Exception{
+    TvEpisodeView(Context context,JSONObject group,JSONArray episodes,int selectedSeason,int initialIndex,boolean night,String version,Actions actions)throws Exception{
         super(context);this.actions=actions;this.night=night;ink=night?0xfff5f0e6:0xff173f35;muted=night?0xffaebbd0:0xff62776b;surface=night?0xff293652:0xffe5ead9;accent=0xffffc454;fontScale=Math.max(1,getResources().getConfiguration().fontScale);
         setOrientation(VERTICAL);setTag("episode-page");setPadding(dp(32),dp(22),dp(32),dp(16));setBackgroundColor(night?0xff111a2e:0xfff5f2e9);
         LinearLayout top=row();top.setTag("episode-header");top.setGravity(Gravity.CENTER_VERTICAL);top.setPadding(dp(3),0,dp(3),0);ImageView logo=new ImageView(context);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setBackground(round(surface,0,12));logo.setClipToOutline(true);try(java.io.InputStream in=context.getAssets().open("app-icon.png")){logo.setImageBitmap(BitmapFactory.decodeStream(in));}catch(Exception ignored){}top.addView(logo,new LayoutParams(dp(46),dp(46)));
         TextView brand=text("酷酷影院",28,ink,1);brand.setTag("episode-brand");brand.setGravity(Gravity.CENTER_VERTICAL);brand.setTypeface(null,Typeface.BOLD);brand.setPadding(dp(14),0,0,0);top.addView(brand,new LayoutParams(-2,dp(Math.round(48*fontScale))));top.addView(new View(context),new LayoutParams(0,1,1));Button back=button("← 返回片库",false,actions::back);back.setTag("episode-back");top.addView(back,new LayoutParams(dp(150),dp(Math.round(48*fontScale))));addView(top,new LayoutParams(-1,-2));
-        LinearLayout heading=row();heading.setGravity(Gravity.CENTER_VERTICAL);heading.setPadding(dp(3),dp(12),dp(3),dp(8));LinearLayout titles=column();TextView title=text(group.optString("title"),28,ink,1);title.setTypeface(null,Typeface.BOLD);title.setTag("episode-series-title");titles.addView(title,new LayoutParams(-1,-2));
-        TextView totals=text("片单共 "+group.optInt("seasonCount",1)+" 季 · "+group.optInt("count",group.getJSONArray("episodes").length())+" 集",16,muted,1);totals.setTag("episode-total");totals.setPadding(0,dp(4),0,0);titles.addView(totals,new LayoutParams(-1,-2));heading.addView(titles,new LayoutParams(0,-2,1));
+        LinearLayout heading=row();heading.setGravity(Gravity.CENTER_VERTICAL);heading.setPadding(dp(3),dp(12),dp(3),dp(8));LinearLayout titles=column();TextView title=text(TvHomeView.displayTitle(group),28,ink,1);title.setTypeface(null,Typeface.BOLD);title.setTag("episode-series-title");titles.addView(title,new LayoutParams(-1,-2));
+        TextView totals=text("片单共 "+group.optInt("seasonCount",1)+" 季 · "+group.optInt("count",group.getJSONArray("episodes").length())+" 集",16,muted,1);if((group.optBoolean("curated")||group.has("matchStatus"))&&!group.optString("summary").isEmpty())totals.append("     "+group.optString("summary"));
+        totals.setTag("episode-total");totals.setPadding(0,dp(4),0,0);titles.addView(totals,new LayoutParams(-1,-2));heading.addView(titles,new LayoutParams(0,-2,1));
         statusView=text("",13,muted,2);statusView.setTag("episode-status");statusView.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);statusView.setPadding(dp(20),0,0,0);heading.addView(statusView,new LayoutParams(dp(310),-2));addView(heading,new LayoutParams(-1,-2));
         JSONArray seasons=group.optJSONArray("seasons");if(seasons==null||seasons.length()==0){seasons=new JSONArray().put(new JSONObject().put("number",selectedSeason).put("count",episodes.length()));}
         int selectedIndex=0;for(int i=0;i<seasons.length();i++)if(seasons.getJSONObject(i).optInt("number")==selectedSeason)selectedIndex=i;
@@ -34,14 +38,22 @@ final class TvEpisodeView extends LinearLayout {
         if(end<seasons.length()){int number=seasons.getJSONObject(end).getInt("number");chips.addView(button("更多季 →",false,()->actions.season(number)),chipParams());}
         LayoutParams stripParams=new LayoutParams(-1,dp(Math.round(42*fontScale)));stripParams.topMargin=dp(6);stripParams.bottomMargin=dp(8);addView(strip,stripParams);final Button activeChip=selectedChip;if(activeChip!=null)strip.post(()->strip.smoothScrollTo(Math.max(0,activeChip.getLeft()-dp(20)),0));
         LinearLayout countRow=row();countRow.setTag("episode-range-row");countRow.setPadding(dp(3),0,dp(3),0);countRow.setGravity(Gravity.CENTER_VERTICAL);TextView seasonHeading=text("第 "+selectedSeason+" 季 · 共 "+episodes.length()+" 集",18,ink,1);seasonHeading.setTag("episode-season-count");seasonHeading.setTypeface(null,Typeface.BOLD);countRow.addView(seasonHeading,new LayoutParams(0,-2,1));TextView range=text("上下滚动选集",14,muted,1);range.setTag("episode-range");countRow.addView(range,new LayoutParams(-2,-2));LayoutParams countParams=new LayoutParams(-1,-2);countParams.bottomMargin=dp(6);addView(countRow,countParams);
-        Map<String,JSONObject> points=new HashMap<>();for(int i=0;i<history.length();i++)points.put(history.getJSONObject(i).optString("itemId"),history.getJSONObject(i));
+        // Read only visible cards as the grid binds them, even in a season of 10,000 items.
         grid=new TvScrollGrid(context,episodes.length(),3,dp(Math.round(150*fontScale)),true,new TvScrollGrid.Cells(){
-            public View create(int index)throws Exception{JSONObject ep=episodes.getJSONObject(index);return card(ep,points.get(ep.optString("id")),index+1);}
+            public View create(int index)throws Exception{JSONObject ep=episodes.getJSONObject(index);return card(ep,actions.point(ep.optString("id")),actions.fixedNumbers()?ep.optInt("storyNumber",index+1):index+1);}
             public void activate(int index){actions.play(episodes.optJSONObject(index).optString("id"));}
             public void selected(int index,View cell){actions.selected(index);range.setText("第 "+(index+1)+" / "+episodes.length()+" 项 · 上下滚动");FrameLayout art=cell.findViewWithTag("episode-art");if(art!=null)actions.focusPreview(episodes.optJSONObject(index).optString("id"),art);}
             public void stop(){actions.stopPreview();}
-        });grid.setTag("episode-scroll");addView(grid,new LayoutParams(-1,0,1));grid.setSelection(Math.max(0,Math.min(initialIndex,episodes.length()-1)));
-        LinearLayout bottom=row();bottom.setTag("episode-footer");bottom.setGravity(Gravity.CENTER_VERTICAL);bottom.setPadding(dp(3),dp(8),dp(3),0);TextView help=text("上下滚动 · 左右选择 · 确认播放 · 返回片库",12,muted,1);bottom.addView(help,new LayoutParams(0,-2,1));
+        });grid.setTag("episode-scroll");
+        grid.setOnItemLongClickListener((p,v,i,id)->{actions.stopPreview();actions.save(episodes.optJSONObject(i).optString("id"));return true;});
+        grid.setOnKeyListener((v,k,event)->{
+            if(k!=KeyEvent.KEYCODE_MENU&&k!=KeyEvent.KEYCODE_BOOKMARK)return false;
+            JSONObject c=episodes.optJSONObject(grid.getSelectedItemPosition());
+            if(c!=null&&event.getAction()==KeyEvent.ACTION_DOWN&&event.getRepeatCount()==0){actions.stopPreview();actions.save(c.optString("id"));}
+            return true;
+        });
+        addView(grid,new LayoutParams(-1,0,1));grid.setSelection(Math.max(0,Math.min(initialIndex,episodes.length()-1)));
+        LinearLayout bottom=row();bottom.setTag("episode-footer");bottom.setGravity(Gravity.CENTER_VERTICAL);bottom.setPadding(dp(3),dp(8),dp(3),0);TextView help=text("确认播放 · 长按确认或菜单键收藏、留到下次",12,muted,1);bottom.addView(help,new LayoutParams(0,-2,1));
         TextView build=text(version.replace("酷酷影院 ",""),11,muted,1);build.setPadding(dp(18),0,0,0);bottom.addView(build,new LayoutParams(-2,-2));addView(bottom,new LayoutParams(-1,-2));
     }
     private FrameLayout card(JSONObject episode,JSONObject point,int ordinal)throws Exception{

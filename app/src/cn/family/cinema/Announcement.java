@@ -10,10 +10,10 @@ import java.util.*;
 final class Announcement {
  interface Result {void finished(boolean completed);}
  private final Context context;private final Handler handler=new Handler(Looper.getMainLooper());
- private final AudioManager audio;private AudioFocusRequest focus;private TextToSpeech speech;private AlertDialog dialog;
+ private final AudioManager audio;private AudioFocusRequest focus;private TextToSpeech speech;private TvPrompt dialog;private Toast banner;
  private int generation;private Runnable deadline;
  Announcement(Context c){context=c;audio=(AudioManager)c.getSystemService(Context.AUDIO_SERVICE);}
- void stop(){generation++;if(deadline!=null)handler.removeCallbacks(deadline);deadline=null;if(dialog!=null){dialog.dismiss();dialog=null;}if(speech!=null){speech.stop();speech.shutdown();speech=null;}if(focus!=null&&audio!=null)audio.abandonAudioFocusRequest(focus);focus=null;}
+ void stop(){generation++;if(banner!=null){banner.cancel();banner=null;}if(deadline!=null)handler.removeCallbacks(deadline);deadline=null;if(dialog!=null){dialog.dismiss();dialog=null;}if(speech!=null){speech.stop();speech.shutdown();speech=null;}if(focus!=null&&audio!=null)audio.abandonAudioFocusRequest(focus);focus=null;}
  void play(String asset,Runnable done){play(asset,ok->{if(ok)done.run();});}
  static String message(String asset){
   if(asset.contains("rest-now"))return "小朋友，现在该休息了，暂时不能继续观看哦。我们休息一下，活动活动身体吧。";
@@ -51,10 +51,17 @@ final class Announcement {
   if(session!=generation||dialog!=null)return;
   if(deadline!=null)handler.removeCallbacks(deadline);deadline=null;
   if(speech!=null){TextToSpeech old=speech;speech=null;old.stop();old.shutdown();}
+  MainActivity cinema=context instanceof MainActivity?(MainActivity)context:null;
+  boolean night=cinema!=null&&cinema.usesNightTheme();
+  if(cinema!=null&&cinema.describeMissingVoice()){finish(session,true,done);return;}
   if(context instanceof Activity&&!((Activity)context).isFinishing()){
-   dialog=new AlertDialog.Builder(context).setTitle("休息提醒").setMessage(text+"\n\n本机暂无可用中文离线语音，已改用文字提醒。").setPositiveButton("我知道啦",(d,w)->finish(session,true,done)).setOnCancelListener(d->finish(session,false,done)).create();dialog.show();
+   dialog=new TvPrompt((Activity)context,night,TvNotice.Icon.REST,"休息提醒",text)
+       .action(AlertDialog.BUTTON_POSITIVE,"我知道啦",()->finish(session,true,done));
+   dialog.setOnCancelListener(d->finish(session,false,done));dialog.show();dialog.card.missingVoice();
   }else{
-   Toast.makeText(context,text,Toast.LENGTH_LONG).show();deadline=()->finish(session,true,done);handler.postDelayed(deadline,4500);
+   banner=new Toast(context);banner.setView(new TvHint.Banner(context,night,TvNotice.Icon.REST,text));
+   banner.setDuration(Toast.LENGTH_LONG);banner.show();
+   deadline=()->finish(session,true,done);handler.postDelayed(deadline,4500);
   }
  }
  private void finish(int session,boolean ok,Result done){if(session!=generation)return;stop();done.finished(ok);}

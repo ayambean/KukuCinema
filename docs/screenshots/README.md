@@ -6,6 +6,11 @@
 
 | 图片 | 来源与版本 |
 | --- | --- |
+| [儿童首页 · 睡前故事](kids-home.png) | 1.6.2beta3 · Android 布局测试，示例节目或作息 |
+| [小熊休息页](bear-break.png) | 1.6.2beta3 · Android 布局测试，示例节目或作息 |
+| [手机无线传片](phone-inbox.png) | 1.6.2beta3 · 分享版 APK 浏览器联调，示例数据 |
+| [分日作息](phone-schedule.png) | 1.6.2beta3 · 分享版 APK 浏览器联调，示例数据 |
+| [播放控制](phone-remote.png) | 1.6.2beta3 · 分享版 APK 浏览器联调，示例数据 |
 | [电视首页 · 深色](tv-home-dark.png) | TCL 电视实机，1.2.0beta1 |
 | [分季选集 · 深色](tv-episodes-dark.png) | TCL 电视实机，1.2.0beta1；开启可选封面序号 |
 | [分季选集 · 浅色](tv-episodes-light.png) | TCL 电视实机，1.1.0beta7；展示较早版本的浅色布局 |

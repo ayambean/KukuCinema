@@ -6,6 +6,11 @@ These images were captured directly from the running application or browser test
 
 | Image | Source and version |
 | --- | --- |
+| [Kids home screen · Bedtime stories](kids-home.png) | 1.6.2beta3 · Android layout test with sample data |
+| [Bear break screen](bear-break.png) | 1.6.2beta3 · Android layout test with sample data |
+| [Phone transfer inbox](phone-inbox.png) | 1.6.2beta3 · Public APK in a browser integration test with sample data |
+| [Viewing schedules](phone-schedule.png) | 1.6.2beta3 · Public APK in a browser integration test with sample data |
+| [Mobile remote](phone-remote.png) | 1.6.2beta3 · Public APK in a browser integration test with sample data |
 | [TV home screen · Dark](tv-home-dark.png) | Real TCL TV, 1.2.0beta1 |
 | [Season and episode browser · Dark](tv-episodes-dark.png) | Real TCL TV, 1.2.0beta1; optional cover numbering enabled |
 | [Season and episode browser · Light](tv-episodes-light.png) | Real TCL TV, 1.1.0beta7; an earlier version's light layout |

@@ -16,6 +16,9 @@ final class TvHomeView extends LinearLayout {
         default View still(String id){return null;}
         default void selected(int index){}
         default boolean showNumbers(){return false;}
+        default boolean fixedNumbers(){return false;}
+        default void stopReading(){}
+        default Runnable children(){return null;}
     }
     private int ink=Color.rgb(36,65,64), muted=Color.rgb(94,114,108), teal=Color.rgb(28,111,99);
     private final boolean night;
@@ -26,7 +29,7 @@ final class TvHomeView extends LinearLayout {
     private View initialFocus;
     private final float fontScale;
     private final int columns;
-    private final boolean compact;
+    private final boolean compact,shortWall;
 
     TvHomeView(Context context,JSONArray groups,JSONArray recent,boolean configured,String connection,String version,Actions actions)throws Exception {
         this(context,groups,recent,configured,connection,version,actions,false);
@@ -38,16 +41,19 @@ final class TvHomeView extends LinearLayout {
         int width=getResources().getConfiguration().screenWidthDp;
         columns=width>=1180?4:width>=860?3:2;
         compact=getResources().getConfiguration().screenHeightDp<640;
-        setPadding(dp(32),dp(22),dp(32),dp(16));setBackgroundColor(night?0xff111a2e:0xfff5f2e9);
+        boolean landscape=false;
+        for(int i=0;i<groups.length();i++)if(groups.optJSONObject(i).optBoolean("curated")||groups.optJSONObject(i).optBoolean("wide")){landscape=true;break;}
+        shortWall=landscape&&(compact||fontScale>1.25f&&getResources().getConfiguration().screenHeightDp<710);
+        setPadding(dp(32),dp(shortWall?10:22),dp(32),dp(shortWall?9:16));setBackgroundColor(night?0xff111a2e:0xfff5f2e9);
         setClipChildren(true);setClipToPadding(true);
         addView(header(),new LayoutParams(-1,-2));
-        LinearLayout hero=row();hero.setTag("home-status");hero.setGravity(Gravity.CENTER_VERTICAL);hero.setPadding(dp(3),dp(12),dp(3),dp(10));
+        LinearLayout hero=row();hero.setTag("home-status");hero.setGravity(Gravity.CENTER_VERTICAL);hero.setPadding(dp(3),dp(shortWall?6:12),dp(3),dp(shortWall?4:10));
         if(recent.length()>0){JSONObject point=recent.getJSONObject(0);for(int i=0;i<recent.length();i++)if(!recent.getJSONObject(i).optBoolean("completed")){point=recent.getJSONObject(i);break;}View resume=resumeCard(point);LayoutParams rp=new LayoutParams(0,-1,1.1f);rp.rightMargin=dp(22);hero.addView(resume,rp);initialFocus=resume;}
-        LinearLayout welcome=column();welcome.setGravity(Gravity.CENTER_VERTICAL);TextView greeting=label("今天，想看哪个故事？",compact?21:25,ink,2);greeting.setTypeface(null,Typeface.BOLD);welcome.addView(greeting,new LayoutParams(-1,-2));
-        LinearLayout connections=row();connections.setGravity(Gravity.CENTER_VERTICAL);connections.setPadding(0,dp(10),0,dp(8));networkView=label("Wi-Fi：检查中",13,muted,1);macView=label("服务器：检查中",13,muted,1);
-        for(TextView badge:new TextView[]{networkView,macView}){badge.setPadding(dp(10),dp(6),dp(10),dp(6));badge.setBackground(round(night?0xff293652:0xfffbfaf5,0));LayoutParams cp=new LayoutParams(0,-2,1);if(badge==macView)cp.leftMargin=dp(8);connections.addView(badge,cp);}networkView.setTag("home-network");macView.setTag("home-mac");welcome.addView(connections,new LayoutParams(-1,-2));
-        statusView=label("",14,night?0xffffd58a:0xff76512b,2);statusView.setTag("home-quota");statusView.setPadding(dp(12),dp(8),dp(12),dp(8));statusView.setBackground(round(night?0xff293652:0xffffe4bd,0));welcome.addView(statusView,new LayoutParams(-1,-2));hero.addView(welcome,new LayoutParams(0,-1,1));
-        addView(hero,new LayoutParams(-1,dp((compact?144:164)+Math.round(Math.max(0,fontScale-1)*110))));
+        LinearLayout welcome=column();welcome.setGravity(Gravity.CENTER_VERTICAL);TextView greeting=label("今天，想看哪个故事？",compact?21:25,ink,2);greeting.setTypeface(null,Typeface.BOLD);if(!shortWall)welcome.addView(greeting,new LayoutParams(-1,-2));
+        LinearLayout connections=row();connections.setGravity(Gravity.CENTER_VERTICAL);connections.setPadding(0,dp(shortWall?0:10),0,dp(shortWall?4:8));networkView=label("Wi-Fi：检查中",13,muted,1);macView=label("服务器：检查中",13,muted,1);
+        for(TextView badge:new TextView[]{networkView,macView}){badge.setPadding(dp(10),dp(shortWall?2:6),dp(10),dp(shortWall?2:6));badge.setBackground(round(night?0xff293652:0xfffbfaf5,0));LayoutParams cp=new LayoutParams(0,-2,1);if(badge==macView)cp.leftMargin=dp(8);connections.addView(badge,cp);}networkView.setTag("home-network");macView.setTag("home-mac");welcome.addView(connections,new LayoutParams(-1,-2));
+        statusView=label("",14,night?0xffffd58a:0xff76512b,2);statusView.setTag("home-quota");if(shortWall)statusView.setMaxLines(1);statusView.setPadding(dp(12),dp(shortWall?3:8),dp(12),dp(shortWall?3:8));statusView.setBackground(round(night?0xff293652:0xffffe4bd,0));welcome.addView(statusView,new LayoutParams(-1,-2));hero.addView(welcome,new LayoutParams(0,-1,1));
+        addView(hero,new LayoutParams(-1,dp(shortWall?Math.max(72,scaledHeight(14,2)+26):(compact?144:164)+Math.round(Math.max(0,fontScale-1)*110))));
         LinearLayout content=column();addView(content,new LayoutParams(-1,0,1));
         section(content,"我的动画世界","共 "+groups.length()+" 部动画 · 上下滚动选择");
         if(groups.length()==0){
@@ -56,10 +62,16 @@ final class TvHomeView extends LinearLayout {
             empty.addView(label(configured?"故事书架还空着":"欢迎来到酷酷影院",26,ink,2));
             TextView help=label(configured?"请家长用手机添加动画片，\n喜欢的故事就会出现在这里。":connection,18,muted,6);help.setPadding(0,dp(14),0,0);empty.addView(help);scroll.addView(empty);
         }else{
-            TvScrollGrid grid=new TvScrollGrid(context,groups.length(),columns,dp(cardHeight()),false,new TvScrollGrid.Cells(){
+            int cellHeight=cardHeight();
+            if(landscape){
+                int cellWidth=(width-70-12*(columns-1))/columns;
+                cellHeight=Math.round(cellWidth*9f/16)+coverCaptionHeight();
+            }
+            TvScrollGrid grid=new TvScrollGrid(context,groups.length(),columns,dp(cellHeight),false,new TvScrollGrid.Cells(){
                 public View create(int index)throws Exception{return seriesCard(groups.getJSONObject(index),index);}
                 public void activate(int index){actions.series(groups.optJSONObject(index).optString("key"));}
                 public void selected(int index,View view){actions.selected(index);}
+                public void stop(){actions.stopReading();}
             });grid.setTag("home-scroll");content.addView(grid,new LayoutParams(-1,0,1));if(initialFocus==null)initialFocus=grid;
         }
         LinearLayout footer=row();footer.setTag("home-footer");footer.setGravity(Gravity.CENTER_VERTICAL);footer.setPadding(dp(3),dp(8),dp(3),0);
@@ -85,22 +97,60 @@ final class TvHomeView extends LinearLayout {
         badge.setClipToOutline(true);
         try(java.io.InputStream icon=getContext().getAssets().open("app-icon.png")){badge.setImageBitmap(BitmapFactory.decodeStream(icon));}catch(java.io.IOException ignored){badge.setBackgroundColor(teal);}LayoutParams bp=new LayoutParams(dp(46),dp(46));bp.rightMargin=dp(14);header.addView(badge,bp);
         LinearLayout titles=column();TextView name=label("酷酷影院",28,ink,1);name.setTypeface(null,Typeface.BOLD);titles.addView(name);TextView sub=label("每一天，都有一个好故事",14,muted,1);sub.setPadding(0,dp(8),0,0);sub.setVisibility(View.GONE);titles.addView(sub);LayoutParams tp=new LayoutParams(0,-2,1);tp.rightMargin=dp(20);header.addView(titles,tp);
+        if(actions.children()!=null){
+            Button kids=action("儿童首页",paper[2],actions.children());kids.setTag("home-children");
+            LayoutParams lp=new LayoutParams(dp(columns==2?96:112),dp(Math.max(48,scaledHeight(15,1)+16)));lp.rightMargin=dp(10);header.addView(kids,lp);
+        }
         Button[] buttons={action("观看记录",paper[1],actions::history),action("家长管理",paper[0],actions::admin),action("退出影院",night?0xff293652:0xffebece5,actions::exit)};
         for(int i=0;i<buttons.length;i++){buttons[i].setTag("home-action-"+i);LayoutParams lp=new LayoutParams(dp(columns==2?100:120),dp(Math.max(48,scaledHeight(15,1)+16)));if(i>0)lp.leftMargin=dp(10);header.addView(buttons[i],lp);}
         return header;
     }
     private void section(LinearLayout content,String title,String detail){
-        LinearLayout line=row();line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(3),dp(12),dp(3),dp(12));TextView h=label(title,22,ink,1);h.setTypeface(null,Typeface.BOLD);line.addView(h,new LayoutParams(0,-2,1));TextView hint=label(detail,13,muted,1);hint.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);line.addView(hint,new LayoutParams(0,-2,1));content.addView(line,new LayoutParams(-1,-2));
+        LinearLayout line=row();line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(3),dp(shortWall?5:12),dp(3),dp(shortWall?5:12));TextView h=label(title,shortWall?18:22,ink,1);h.setTypeface(null,Typeface.BOLD);line.addView(h,new LayoutParams(0,-2,1));TextView hint=label(detail,13,muted,1);hint.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);line.addView(hint,new LayoutParams(0,-2,1));content.addView(line,new LayoutParams(-1,-2));
     }
+    static String displayTitle(JSONObject group){
+        String alias=group.optString("coverTitle");
+        return alias.isEmpty()?group.optString("title"):alias;
+    }
+    private int coverCaptionHeight(){return shortWall?Math.max(60,scaledHeight(18,1)+scaledHeight(14,1)+10):Math.max(78,scaledHeight(18,1)+scaledHeight(14,1)+28);}
     private View seriesCard(JSONObject group,int index)throws Exception {
+        if(group.optBoolean("curated")||group.optBoolean("wide"))return landscapeCard(group,index);
         int color=paper[index%paper.length];FrameLayout card=new FrameLayout(getContext());card.setTag("series-card");card.setBackground(round(color,0));card.setClipToOutline(true);card.setStateListAnimator(null);card.setElevation(0);card.setTranslationZ(0);
         int captionHeight=dp(26+scaledHeight(18,2)+scaledHeight(14,1)+12);
         View image=actions.poster(group);image.setTag("series-poster");image.setClipToOutline(false);FrameLayout.LayoutParams imageParams=new FrameLayout.LayoutParams(-1,-1);imageParams.bottomMargin=captionHeight-dp(24);card.addView(image,imageParams);
         LinearLayout caption=column();caption.setPadding(dp(16),dp(26),dp(16),dp(12));caption.setTag("series-caption");caption.setBackground(new WaveSurface(color,index));
         TextView title=label(group.optString("title"),18,ink,2);title.setTag("series-title");title.setGravity(Gravity.CENTER);title.setTypeface(null,Typeface.BOLD);caption.addView(title,new LayoutParams(-1,dp(scaledHeight(18,2))));
         TextView meta=label(group.optInt("seasonCount",1)+" 季  ·  "+group.optInt("count")+" 集",14,accents[index%accents.length],1);meta.setGravity(Gravity.CENTER);meta.setTag("series-meta");caption.addView(meta,new LayoutParams(-1,dp(scaledHeight(14,1))));card.addView(caption,new FrameLayout.LayoutParams(-1,captionHeight,Gravity.BOTTOM));
-        if(actions.showNumbers())StoryNumberBadge.add(card,index+1);
-        String key=group.getString("key");card.setContentDescription((actions.showNumbers()?"第 "+(index+1)+" 个，":"")+group.optString("title")+"，"+meta.getText()+"，确认选择季和剧集");card.setOnClickListener(v->actions.series(key));return card;
+        int ordinal=actions.fixedNumbers()?group.optInt("storyNumber",index+1):index+1;
+        if(actions.showNumbers())StoryNumberBadge.add(card,ordinal);
+        String key=group.getString("key");card.setContentDescription((actions.showNumbers()?"第 "+ordinal+" 个，":"")+group.optString("title")+"，"+meta.getText()+"，确认选择季和剧集");card.setOnClickListener(v->actions.series(key));return card;
+    }
+    /** Reserve a full 16:9 panel for the artwork. The number lives beside the text. */
+    private View landscapeCard(JSONObject group,int index)throws Exception{
+        int ordinal=actions.fixedNumbers()?group.optInt("storyNumber",index+1):index+1;
+        FrameLayout card=new FrameLayout(getContext());card.setTag("series-card");
+        card.setBackground(round(paper[index%paper.length],0));card.setClipToOutline(true);
+        int height=dp(coverCaptionHeight());
+        View image=actions.poster(group);image.setTag("series-poster");
+        FrameLayout.LayoutParams photo=new FrameLayout.LayoutParams(-1,-1);
+        photo.bottomMargin=height;card.addView(image,photo);
+        LinearLayout caption=row();caption.setGravity(Gravity.CENTER_VERTICAL);caption.setTag("series-caption");
+        caption.setPadding(dp(14),0,dp(12),0);
+        if(actions.showNumbers()){
+            int digits=String.valueOf(ordinal).length();
+            LayoutParams badge=new LayoutParams(dp(Math.max(41,18+digits*12)),dp(46));
+            badge.rightMargin=dp(10);caption.addView(new StoryNumberBadge(getContext(),ordinal),badge);
+        }
+        LinearLayout words=column();words.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title=label(displayTitle(group),18,ink,1);title.setTypeface(null,Typeface.BOLD);title.setTag("series-title");
+        title.setAutoSizeTextTypeUniformWithConfiguration(14,18,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        words.addView(title,new LayoutParams(-1,dp(scaledHeight(18,1))));
+        TextView stats=label(group.optInt("seasonCount",1)+" 季  ·  "+group.optInt("count")+" 集",14,muted,1);
+        stats.setTag("series-meta");stats.setPadding(0,dp(3),0,0);words.addView(stats,new LayoutParams(-1,dp(scaledHeight(14,1)+3)));
+        caption.addView(words,new LayoutParams(0,-1,1));
+        card.addView(caption,new FrameLayout.LayoutParams(-1,height,Gravity.BOTTOM));
+        card.setContentDescription((actions.showNumbers()?"第 "+ordinal+" 个，":"")+displayTitle(group)+"，"+stats.getText()+"，确认选择季和剧集");
+        card.setOnClickListener(v->actions.series(group.optString("key")));return card;
     }
     /** Crisp scalable wave, drawn over the poster instead of a rectangular color band. */
     final class WaveSurface extends android.graphics.drawable.Drawable {
@@ -115,9 +165,22 @@ final class TvHomeView extends LinearLayout {
         @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
     private View resumeCard(JSONObject point)throws Exception{
+        if(shortWall){
+            LinearLayout bar=row();bar.setTag("recent-card");bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setPadding(dp(6),dp(6),dp(10),dp(6));focusable(bar,night?0xff25324a:0xfffcfaf2);
+            View photo=actions.still(point.optString("itemId"));
+            if(photo!=null){LayoutParams p=new LayoutParams(dp(96),-1);p.rightMargin=dp(12);bar.addView(photo,p);}
+            LinearLayout words=column();words.setGravity(Gravity.CENTER_VERTICAL);
+            String label=point.optBoolean("completed")?"再看一次":"接着看";
+            TextView heading=label("▶  "+label+"  ·  "+point.optString("series"),15,teal,1);
+            heading.setTypeface(null,Typeface.BOLD);words.addView(heading,new LayoutParams(-1,-2));
+            TextView episode=label(cleanTitle(point.optString("title")),14,ink,1);
+            episode.setTag("recent-title");words.addView(episode,new LayoutParams(-1,-2));
+            bar.addView(words,new LayoutParams(0,-1,1));bar.setOnClickListener(v->actions.play(point.optString("itemId")));return bar;
+        }
         LinearLayout card=row();card.setTag("recent-card");card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(8),dp(8),dp(12),dp(8));focusable(card,night?0xff25324a:0xfffcfaf2);
         FrameLayout still=new FrameLayout(getContext());still.setBackground(round(paper[0],0));still.setClipToOutline(true);View image=actions.still(point.optString("itemId"));if(image==null)image=new StoryArt(getContext(),0);still.addView(image,new FrameLayout.LayoutParams(-1,-1));
-        ProgressBar progress=new ProgressBar(getContext(),null,android.R.attr.progressBarStyleHorizontal);progress.setMax(1000);long duration=point.optLong("durationMs");progress.setProgress(point.optBoolean("completed")?1000:duration>0?(int)Math.min(1000,point.optLong("positionMs")*1000/duration):0);progress.setProgressTintList(android.content.res.ColorStateList.valueOf(night?0xffffc454:0xff70a568));FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(-1,dp(5),Gravity.BOTTOM);pp.setMargins(dp(8),0,dp(8),dp(8));still.addView(progress,pp);LayoutParams ip=new LayoutParams(dp(compact?128:160),-1);ip.rightMargin=dp(14);card.addView(still,ip);
+        ProgressBar progress=new ProgressBar(getContext(),null,android.R.attr.progressBarStyleHorizontal);progress.setMax(1000);long duration=point.optLong("durationMs");progress.setProgress(point.optBoolean("completed")?1000:duration>0?(int)Math.min(1000,point.optLong("positionMs")*1000/duration):0);progress.setProgressTintList(android.content.res.ColorStateList.valueOf(night?0xffffc454:0xff70a568));FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(-1,dp(5),Gravity.BOTTOM);pp.setMargins(dp(8),0,dp(8),dp(8));still.addView(progress,pp);LayoutParams ip=new LayoutParams(dp(columns==2?128:compact?176:224),-1);ip.rightMargin=dp(14);card.addView(still,ip);
         LinearLayout words=column();words.setGravity(Gravity.CENTER_VERTICAL);TextView heading=label("接着上次的故事",18,ink,1);heading.setTypeface(null,Typeface.BOLD);words.addView(heading,new LayoutParams(-1,-2));TextView series=label(point.optString("series"),14,muted,1);series.setPadding(0,dp(7),0,dp(3));words.addView(series,new LayoutParams(-1,-2));TextView title=label(cleanTitle(point.optString("title")),15,ink,1);title.setTag("recent-title");words.addView(title,new LayoutParams(-1,-2));TextView go=label(point.optBoolean("completed")?"▶ 再看一次":"▶ 继续观看",14,night?0xff111a2e:Color.WHITE,1);go.setGravity(Gravity.CENTER);go.setTag("recent-progress");go.setBackground(round(night?0xffffc454:0xff2e654e,0));go.setPadding(dp(14),dp(7),dp(14),dp(7));LayoutParams gp=new LayoutParams(-2,-2);gp.topMargin=dp(10);words.addView(go,gp);card.addView(words,new LayoutParams(0,-1,1));card.setContentDescription("接着上次的故事，"+point.optString("series")+"，"+point.optString("title"));card.setOnClickListener(v->actions.play(point.optString("itemId")));return card;
     }
     void focusInitial(){if(initialFocus!=null)initialFocus.requestFocus();}

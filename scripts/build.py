@@ -13,8 +13,8 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOLS = pathlib.Path(os.environ.get('TV_TOOLCHAIN', '/tmp/tcl-tv-tools'))
 JDK = pathlib.Path(os.environ['JAVA_HOME']) if os.environ.get('JAVA_HOME') else next((ROOT / '.runtime/jdk').glob('*/Contents/Home'))
-BT = pathlib.Path(os.environ['ANDROID_BUILD_TOOLS']) if os.environ.get('ANDROID_BUILD_TOOLS') else next((TOOLS / 'build-tools').glob('android-*'))
-ANDROID = pathlib.Path(os.environ['ANDROID_JAR']) if os.environ.get('ANDROID_JAR') else next((TOOLS / 'platform').glob('*/android.jar'))
+BT = pathlib.Path(os.environ['ANDROID_BUILD_TOOLS']) if os.environ.get('ANDROID_BUILD_TOOLS') else next(iter([*sorted((ROOT / 'build/android-build-tools').glob('android-*')),*(TOOLS / 'build-tools').glob('android-*')]))
+ANDROID = pathlib.Path(os.environ['ANDROID_JAR']) if os.environ.get('ANDROID_JAR') else next(iter([*(ROOT / '.runtime/platform').glob('*/android.jar'),*(TOOLS / 'platform').glob('*/android.jar')]))
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--home-bridge',action='store_true',help='Private TCL compatibility helper; never distribute')
 parser.add_argument('--profile',choices=['local','share','store'],default='share')
@@ -69,7 +69,7 @@ if not os.environ.get('KUKU_KEYSTORE_PASSWORD'):
 if not keystore.exists():
     raise SystemExit('Create your own release keystore first; see BUILDING.md. Never replace an installed app with a different signing identity.')
 (ROOT/'dist').mkdir(exist_ok=True)
-dest=ROOT/'dist'/('family-home.apk' if BRIDGE else 'family-cinema-1.2.0beta4-share.apk' if args.profile=='share' else 'family-cinema.apk')
+dest=ROOT/'dist'/('family-home.apk' if BRIDGE else f'family-cinema-{declared.removesuffix("-share")}-share.apk' if args.profile=='share' else 'family-cinema.apk')
 run([BT/'apksigner', 'sign', '--ks', keystore, '--ks-pass', 'env:KUKU_KEYSTORE_PASSWORD',
      '--out', dest, BUILD/'aligned.apk'])
 run([BT/'apksigner', 'verify', '--verbose', dest])

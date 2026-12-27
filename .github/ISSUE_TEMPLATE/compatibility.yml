@@ -1,0 +1,49 @@
+name: 机型试用反馈 / TV compatibility
+description: 分享成功播放的机型或遇到困难的步骤。Tell us what worked or where you got stuck.
+title: "[TV] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里只需要设备型号和试用结果。请不要上传序列号、地址、配对码、密码、证书、孩子照片或观看记录。
+        Omit serial numbers, addresses, pairing codes, passwords, certificates, photos of children and viewing history.
+  - type: input
+    id: model
+    attributes:
+      label: 电视或盒子品牌和型号 / TV or box model
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: 系统与影院版本 / OS and app version
+      placeholder: Android 9 · 1.6.2beta3-share
+  - type: dropdown
+    id: source
+    attributes:
+      label: 影片来源 / Source
+      multiple: true
+      options:
+        - 手机传片 / Phone transfer
+        - 本机存储 / TV storage
+        - U 盘或移动硬盘 / USB drive
+        - Mac
+        - Windows
+        - 还没选片 / No videos added yet
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: 试用结果 / Result
+      options:
+        - 已成功播放 / Playback worked
+        - 安装遇到困难 / Installation problem
+        - 配对或选片遇到困难 / Pairing or library problem
+        - 播放或遥控异常 / Playback or remote problem
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 哪一步顺利或遇到了困难？ / What worked or went wrong?
+      description: 可补充安装菜单名称或脱敏后的错误提示。Menu names or a redacted error message are helpful.

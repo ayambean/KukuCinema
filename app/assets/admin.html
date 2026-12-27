@@ -139,39 +139,404 @@ html[data-theme=dark] .historyDay{background:#233530}html[data-theme=dark] .hist
 .brandMark{border-radius:25%;overflow:hidden;flex-shrink:0}.brandMark img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
 </style>
 <style>
+.numberedCover.wide .seriesCover{width:clamp(155px,22vw,212px);height:auto;aspect-ratio:16/9;object-fit:cover}
+.numberedCover.wide .storyNumber{top:100%;right:auto;left:5px;margin-top:8px}
+.seriesText .artLink{display:block;overflow-wrap:anywhere;margin:0 0 9px;font-size:13px;color:var(--brand)}
+#coverDialog{width:min(480px,94vw);max-height:90dvh;box-sizing:border-box;overflow:auto}
+#coverDialog h2{margin:0 0 6px}#coverDialog [hidden]{display:none!important}
+#coverName{overflow-wrap:anywhere;font-weight:650}#coverPreview{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-top:12px}
+#coverFile{box-sizing:border-box;width:100%;padding:9px;font:inherit;font-size:14px}
+#coverDialog .row{flex-wrap:wrap;gap:8px;margin-top:12px}#coverError{min-height:1.4em;margin:4px 0;font-size:14px}
+@media(max-width:640px){
+ .seriesBox.withCover>.row{display:block}.numberedCover.wide{width:100%;margin:0 0 12px}
+ .numberedCover.wide .seriesCover{width:100%;max-height:280px}.seriesBox.withCover h3.hasBadge{padding-left:46px;min-height:34px}
+ .seriesBox.withCover .seriesText p{font-size:13px}
+ .seriesBox.withCover .seriesText .row button{min-height:36px;font-size:12px}
+ .numberedCover.wide .storyNumber{margin-top:12px;left:0}
+}
 .numberedCover{position:relative;flex-shrink:0;align-self:flex-start}.numberedCover .seriesCover{display:block}.numberedCover [hidden]{display:none!important}
 .storyNumber{position:absolute;top:7px;right:5px;min-width:30px;height:32px;box-sizing:border-box;padding:2px 6px;display:grid;place-items:center;border:3px solid #fff9ee;border-radius:12px;background:#ffdc83;color:#254c45;font:bold 19px/1 ui-rounded,system-ui;isolation:isolate;pointer-events:none}
 .storyNumber::before,.storyNumber::after{content:'';position:absolute;top:-7px;width:11px;height:11px;border:2px solid #fff9ee;border-radius:50%;background:#ffdc83;z-index:-1}.storyNumber::before{left:0}.storyNumber::after{right:0}
 </style>
+<style>
+.tvAdmin #phoneEntry{display:none!important}
+#phoneDialog{width:650px;max-width:96vw;height:90vh;height:90dvh;max-height:94vh;max-height:94dvh;padding:0;overflow:hidden}
+#phoneDialog[open]{display:flex;flex-direction:column}
+.phoneHeading,.phoneFoot{flex-shrink:0;padding:14px 20px;background:var(--paper)}
+.phoneHeading h2,.phoneFoot label,.phoneDrop p:last-child{margin:0}
+.phoneInner{padding:14px 20px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.phoneDrop{border:1px dashed #82a895;background:var(--paper);border-radius:16px;padding:14px}
+.phoneDrop .small{margin:8px 0 14px;line-height:1.65}
+#phoneFiles{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;pointer-events:none}
+#phoneSpace{font-size:15px;font-variant-numeric:tabular-nums}
+#phoneBar{display:block;accent-color:var(--brand);width:100%;margin-top:16px;height:10px}
+#phoneNotice{font-size:14px;line-height:1.55;overflow-wrap:anywhere;color:var(--brand)}
+#phoneNotice.problem{color:#b34934}
+#phoneNotice:not(:empty){padding-top:10px}
+.inboxFile{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.inboxFile label{display:flex;align-items:center;gap:10px;margin:0;flex:1;min-width:150px}
+.inboxFile input{flex:0 0 22px;width:22px;min-height:22px;height:22px;accent-color:var(--brand)}
+.inboxFile span,.inboxFile small{display:block;overflow-wrap:anywhere;line-height:1.45}
+.inboxFile small{font-size:13px;color:var(--muted);margin-top:4px}
+.inboxFile button,#phoneRefresh,#phoneAll{font-size:14px;min-height:40px;padding:8px 12px}
+.phoneFoot{border-top:1px solid var(--line)}.phoneFoot .row{margin-top:5px}
+.phoneFoot input{width:120px;min-width:112px}
+@media(max-width:480px){.phoneHeading,.phoneFoot,.phoneInner{padding:12px 14px}.phoneDrop{padding:12px}.phoneFoot button{padding:10px 12px}.inboxFile label{min-width:136px}}
+@media(max-height:540px){#phoneDialog[open]{display:block;overflow:auto}.phoneInner{overflow:visible}}
+#partsDialog{width:580px;max-width:94vw;max-height:94vh;max-height:94dvh;overflow:hidden;padding:0}
+#partsDialog[open]{display:flex;flex-direction:column}
+#partsDialog>.row,.partsFooter{flex:none;padding:12px 20px;background:var(--paper)}
+.partsFooter{border-top:1px solid var(--line)}
+.partsFooter button{flex:1}
+#partsError{margin:0 0 10px;max-height:16vh;overflow:auto}
+#partsError:empty{display:none}
+.partsBody{flex:auto;overflow-y:auto;min-height:0;padding:12px 20px 6px;overscroll-behavior:contain}
+#partsSummary{margin:0 0 8px}
+#partsClose{flex:none}
+@media(max-height:490px){#partsDialog>.row,.partsFooter{padding:5px 12px}#partsDialog .eyebrow{display:none}#partsDialog h2{font-size:17px}}
+@media(max-width:410px){#partsDialog>.row,.partsBody,.partsFooter{padding-left:14px;padding-right:14px}#partsDialog h2{font-size:18px}#partsDialog button{padding:9px 12px}#partsRows{height:128px}}
+#partsDialog h2,#partsName{margin:4px 0;word-break:break-word}
+#partsPreview{max-height:175px;overflow:auto}
+#partsPreview div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line);word-break:break-word}
+#partsPreview small{color:var(--muted);font-variant-numeric:tabular-nums}
+#partsRows{width:100%;font:16px/1.65 ui-monospace,monospace;margin:4px 0 16px;resize:vertical}
+.cutTools{background:var(--paper);border-radius:16px;padding:12px;margin:14px 0}
+.cutTools .row{align-items:flex-end;margin-bottom:10px}.cutTools label{margin:0}
+.partActions{display:flex;flex-wrap:wrap;gap:8px}.partActions button{padding:9px 13px;min-height:42px}
+@media(max-width:600px){.item.hasParts{flex-wrap:wrap}.hasParts .grow{flex-basis:100%}.partActions{width:100%}}
+.checkline input[type=checkbox]{accent-color:var(--brand)}
+html[data-theme=dark] .inlineError,html[data-theme=dark] #clearError{color:#ffb89f}
+.restControl{margin:16px 0 0;padding:14px 16px 12px;border:1px solid var(--line);border-radius:16px;background:var(--paper,#f7f6ed)}
+.restControl button{width:100%;white-space:normal}.restControl p{margin:10px 0 0;line-height:1.65}
+#childOptions .checkline{margin:18px 0 4px;font-weight:600}#childOptions .small{margin:4px 0 10px 34px}
+#clearError,.inlineError{color:#ae483b;white-space:pre-line;overflow-wrap:anywhere}
+</style>
+<style>
+/* Family console. Keep the six familiar sections and one scroll area per sheet. */
+.familyBar,.familyBtns,.familyTail,.familyLine,.shelfTools{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.familyBar{padding:14px 0 5px;gap:10px}
+.familyBar button,.familyBtns button{flex:1 1 auto}
+.familyBtns button,.familyBar button,.familySheet button,.backupBox button{min-width:0;min-height:43px;padding:10px 14px;white-space:normal;font-size:15px}
+.familySheet button:focus-visible,.familyBar button:focus-visible,.familyBtns button:focus-visible{outline:3px solid #d99232;outline-offset:2px}
+.familyBar button{font-weight:600;border:1px solid var(--line);background:var(--paper);color:var(--brand)}
+.familyBox{margin-top:14px;border-top:1px solid var(--line);padding-top:16px}
+.familyNote{line-height:1.65;color:var(--muted);font-size:14px;margin:8px 0 14px;overflow-wrap:anywhere}
+.familyStat{font-size:15px;line-height:1.6;padding:13px 15px;border-radius:14px;background:var(--paper);margin:12px 0;color:var(--ink);overflow-wrap:anywhere}
+.familySheet{width:min(760px,96vw);max-width:96vw;padding:0;overflow:hidden;max-height:calc(var(--viewport-height,100vh) - 22px);color:var(--ink);background:var(--paper);border:none}
+.familySheet[open]{display:flex;flex-direction:column}
+.familySheet::backdrop{background:rgba(17,43,35,.48)}
+.familyTail{justify-content:space-between;flex-shrink:0;padding:14px 20px;border-bottom:1px solid var(--line)}
+.familyTail h2,.familyTail p{margin:0}
+.familyTail h2{font-size:21px}
+.familyBody{padding:4px 20px 20px;overflow:auto;overscroll-behavior:contain;min-height:0}
+.familyBody h3,.familyBox h3{margin:16px 0 8px;font-size:17px}
+.familyBody .familyStat{background:rgba(64,135,104,.10)}
+.familySheet .foot{border-top:1px solid var(--line);border-bottom:none}
+.familySheet .foot p{flex:1 1 130px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;max-height:92px;overflow:auto}
+.familySheet .warn,.familyStat.warn{color:#a34425}
+html[data-theme=dark] .familySheet .warn,html[data-theme=dark] .familyStat.warn{color:#ffbf95}
+.shelfTools{margin:7px 0 10px;gap:6px}
+.shelfTools button{padding:8px 13px;font-size:14px;flex:1 1 auto}
+.familyLine{padding:11px 0;border-bottom:1px solid var(--line)}
+.familyLine>div:first-child{flex:1 1 150px;overflow-wrap:anywhere;min-width:0}
+.linkPair{border-bottom:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+.linkPair .checkline{margin:0;font-weight:650;align-items:flex-start}
+.linkPair details{margin:4px 0 0 32px;color:var(--muted);font-size:14px;line-height:1.55}
+.linkPair summary{cursor:pointer;padding:6px 0}
+.linkPair p{margin:4px 0 8px;overflow-wrap:anywhere}
+.familyLine strong{display:block;font-size:15px;line-height:1.55}
+.familyLine small{display:block;color:var(--muted);line-height:1.55;margin-top:3px}
+.familyLine button{font-size:14px;padding:8px 12px;min-height:40px}
+.familyLine .familyBtns{gap:6px}
+.familySheet .checkline{margin:12px 0;align-items:center}
+.familySheet .checkline input{flex:0 0 21px}
+.familyBody input[type="search"],.familyBody select,.familySelect,.backupBox input{width:100%;min-width:0;max-width:100%;font-size:16px}
+.familySelect{margin:8px 0 12px}
+.familySearch{display:block;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.familyBody progress,#remoteProgress{display:block;width:100%;height:8px;accent-color:var(--brand);margin:9px 0}
+#remoteFrame{display:block;width:100%;max-width:320px;height:auto;border-radius:14px;margin:12px auto}
+[id^=family] [hidden],#remoteFrame[hidden],.familySheet[hidden]{display:none!important}
+.slotRow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:7px;align-items:end;margin:10px 0}
+.slotRow input{min-width:0;width:100%;padding:9px 4px;text-align:center;font-size:16px;min-height:44px}
+.slotRow label{font-size:13px;min-width:0;margin:0}
+.slotRow button{padding:9px}
+.familyDay{border-top:1px solid var(--line);padding:5px 0 12px}
+.familyDay h3{margin:8px 0}
+.backupBox .checkline input{flex:0 0 22px;width:22px}
+#backupAgain{display:inline-block;font-size:14px;margin:12px 0 0 8px;color:var(--brand)}
+#backupAgain[hidden]{display:none!important}
+.backupBox summary{font-size:18px;font-weight:650;cursor:pointer}
+.backupBox input[type=file]{padding:10px 4px;white-space:normal;overflow:hidden}
+#backupReview{background:var(--paper);padding:16px;border-radius:14px;margin-top:16px}
+#restoreNotice{white-space:pre-line;line-height:1.6}
+@media(max-width:510px){
+ .familyBar{display:grid;grid-template-columns:1fr 1fr}
+ .familyBar button{width:100%;padding:11px 5px}
+ .familyLine>div:first-child{flex-basis:100%}
+ .familyLine .familyBtns{width:100%}
+ .familyBtns button{font-size:14px;padding:10px}
+ .familyTail,.familyBody{padding-left:14px;padding-right:14px}
+ .familyTail h2{font-size:18px}
+ .familySheet{width:96vw}
+ .slotRow{gap:5px}.slotRow button{font-size:13px;padding:7px}
+ #remoteButtons{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-height:480px){.familyTail{padding-top:6px;padding-bottom:6px}.familyTail button{min-height:37px}.familySheet .foot p{max-height:44px}}
+
+/* Family management on a television uses large directional-key targets. */
+.tvWelcome{display:none}
+.tvAdmin.signingIn .appHeader{display:none}
+.tvAdmin.signingIn{background:#f4f6ee}
+[data-theme=dark] .tvAdmin.signingIn{background:#101a2b}
+.tvAdmin.signingIn #pageScroll{display:flex;flex-direction:column;align-items:center;max-width:none;margin:0;padding:22px 5vw 28px}
+.tvAdmin.signingIn #loginCard:not([hidden]){max-width:940px;width:100%;margin:auto;display:grid;grid-template-columns:38% 62%;padding:0;overflow:hidden;border:0;border-radius:28px;background:#fff;color:#203d39;box-shadow:0 10px 36px #173e3a11}
+.tvAdmin .tvWelcome{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:26px 10px;color:#fff;background:radial-gradient(circle at right bottom,#318a7900 0 65px,#faffff24 66px 67px,#318a7900 68px 98px,#faffff18 99px 100px,#318a7900 101px),linear-gradient(145deg,#167e6a,#154f52)}
+.tvWelcome .mark{position:relative;display:grid;place-items:center;width:144px;height:144px;margin-bottom:24px;border-radius:50%;background:#ffffff13;border:1px solid #ffffff26;box-shadow:0 0 0 14px #ffffff09}
+.tvWelcome img{width:104px;height:104px;border-radius:26%}
+.tvWelcome b,.tvWelcome i{position:absolute;color:#ffd080;font-size:34px;font-style:normal}
+.tvWelcome b{right:-12px;top:-12px}.tvWelcome i{left:-10px;bottom:10px;font-size:24px}
+.tvWelcome strong{font-size:29px;letter-spacing:.08em}
+.tvWelcome small{margin-top:8px;font-size:17px;color:#d6efe9}
+.tvAdmin .gateFields{padding:32px 42px;align-self:center;width:100%;min-width:0}
+.tvAdmin #loginCard h2{font-size:30px;font-weight:700;margin:0 0 8px}
+.tvAdmin #loginHint{font-size:17px;margin:0 0 18px}
+.tvAdmin #loginCard #loginButton{width:100%;font-size:18px;margin-top:20px;font-weight:700}
+.tvAdmin #loginCard #password,.tvAdmin #loginCard #code{border-radius:14px;font-size:19px;padding:12px 18px}
+.tvAdmin #loginCard .gateTip{font-size:15px;margin:16px 0 0;color:var(--muted)}
+.tvAdmin #loginCard button:focus{background:#ffd37b!important;color:#392c17!important;outline:3px solid #9c6512!important}
+[data-theme=dark] .tvAdmin.signingIn #loginCard{background:#233249;color:#f7f9fb;--muted:#b8c8d9}
+[data-theme=dark] .tvAdmin .tvWelcome{background:radial-gradient(circle at right bottom,transparent 0 70px,#ffffff15 71px 72px,transparent 73px 104px,#ffffff18 105px 106px,transparent 107px),linear-gradient(135deg,#164b50,#173345)}
+@media(max-height:530px){
+ .tvAdmin.signingIn #pageScroll{padding:12px 4vw 16px}.tvAdmin #loginCard h2{font-size:25px}.tvAdmin #loginHint{font-size:16px;margin:0 0 10px}
+ .tvAdmin .gateFields{padding:19px 32px}.tvAdmin #loginCard #loginButton{margin-top:13px}.tvAdmin #loginCard .gateTip{margin-top:12px;font-size:14px}
+ .tvWelcome .mark{width:104px;height:104px}.tvWelcome img{width:78px;height:78px}.tvWelcome strong{font-size:24px}.tvWelcome small{font-size:15px}
+}
+@media(max-width:720px),(max-height:320px){
+ .tvAdmin.signingIn #loginCard:not([hidden]){grid-template-columns:1fr;max-width:540px}.tvAdmin .tvWelcome{display:none}
+}
+#programmeDialog{padding:23px;width:min(530px,94vw);max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+.programmeHead,.programmeSearch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.programmeHead h2{margin:0;font-size:22px}.programmeHead button,.programmeSearch button{width:auto;flex:none;margin:0;padding-inline:18px}
+.programmeSearch input{min-width:0;flex:1;margin:0}
+#programmeMessage{margin-top:14px;color:var(--brand);font-size:15px;font-weight:600}
+#programmeMessage:empty{margin:0}#programmeYears:empty{display:none}#programmeYears{margin:12px 0}
+#programmeResult{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px}
+#programmeImage{display:block;width:100%;height:auto;max-height:min(28vh,220px);object-fit:contain;background:#132d35}
+#programmeImage[hidden],#programmeApply[hidden],#programmeQueue[hidden],#programmeResult[hidden],#tryProgramme[hidden]{display:none!important}
+.programmeCopy{padding:16px}.programmeCopy h3{font-size:20px;margin:0}.programmeCopy p{margin:6px 0 10px;overflow-wrap:anywhere}
+#programmeApply{width:100%;margin-top:16px;position:sticky;bottom:0;box-shadow:0 0 0 5px var(--paper)}
+#programmeSettings a{color:var(--brand);font-size:14px}#programmeSettings .row{gap:10px}
+.programmeCredit{display:block;font-size:13px;color:var(--muted);margin:4px 0 7px;overflow-wrap:anywhere}
+a.programmeCredit{color:var(--brand)}
+.programmeNote{display:inline-block;font-size:13px;border-radius:8px;padding:4px 9px;background:#549b7e18;color:var(--brand);margin:2px 0 10px}
+#programmeStatus{font-weight:600;color:var(--brand)}
+@media(max-width:410px){#programmeDialog{padding:17px}.programmeSearch,.programmeHead{gap:8px}.programmeHead h2{font-size:19px}.programmeHead button,.programmeSearch button{padding-inline:13px}}
+</style>
 <svg class="iconDefs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="icon-library" viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="21" rx="4" fill="currentColor" opacity=".12" stroke="none"/><path d="M6 12h20M10 5l3 6m5-6 3 6"/><rect x="5" y="5" width="22" height="23" rx="4"/><path d="m13 17 6 3-6 3z" fill="currentColor" stroke="none"/></symbol><symbol id="icon-playback" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="19" rx="5" fill="currentColor" opacity=".12" stroke="none"/><rect x="3" y="5" width="26" height="19" rx="5"/><path d="m13 10 7 4.5-7 4.5z" fill="currentColor" stroke="none"/><path d="M11 28h10m-5-4v4"/></symbol><symbol id="icon-history" viewBox="0 0 32 32"><path d="M8 4h13a3 3 0 0 1 3 3v19H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" fill="currentColor" opacity=".12" stroke="none"/><path d="M16 26H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h13a3 3 0 0 1 3 3v7M10 10h9m-9 5h5"/><circle cx="23" cy="23" r="7" fill="var(--icon-paper,#fff)"/><path d="M23 19v4l3 2"/></symbol><symbol id="icon-sources" viewBox="0 0 32 32"><path d="M3 10V8a3 3 0 0 1 3-3h6l3 4h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="currentColor" opacity=".12" stroke="none"/><path d="M3 12V8a3 3 0 0 1 3-3h6l3 4h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z"/><path d="M11 18h10m-5-5v10"/></symbol><symbol id="icon-time" viewBox="0 0 32 32"><circle cx="16" cy="17" r="11" fill="currentColor" opacity=".12" stroke="none"/><circle cx="16" cy="17" r="11"/><path d="M16 10v7l5 3M12 2h8m-4 0v4M26 5l-3 3"/></symbol><symbol id="icon-settings" viewBox="0 0 32 32"><path d="m13 3-1 4-4-1-3 5 3 3-3 3 3 6 4-1 1 4h6l1-4 4 1 3-6-3-3 3-3-3-5-4 1-1-4Z" fill="currentColor" opacity=".12" stroke="none"/><path d="m13 3-1 4-4-1-3 5 3 3-3 3 3 6 4-1 1 4h6l1-4 4 1 3-6-3-3 3-3-3-5-4 1-1-4Z"/><circle cx="16" cy="14" r="4"/></symbol></defs></svg><div id="appShell"><main id="pageScroll">
 <header class="appHeader"><div class="brandMark"><img src="/app-icon.png" alt="小熊放映员" width="49" height="49"></div><div class="brandText"><div class="eyebrow">酷酷影院</div><h1>酷酷影院<span>家长端</span></h1></div><button type="button" id="displayQuick" class="secondary headerDisplay" aria-haspopup="dialog">☀ 显示与亮度</button><span class="networkBadge"><i></i>家庭影院</span></header>
 <div id="connection" role="status"></div><section id="loginCard" class="card">
-<h2 id="loginTitle">连接你的家庭影院</h2><p id="loginHint">正在连接电视…</p>
+<div class="tvWelcome" aria-hidden="true"><div class="mark"><img src="/app-icon.png" alt=""><b>✦</b><i>✦</i></div><strong>酷酷影院</strong><small>好故事，慢慢看。</small></div>
+<div class="gateFields"><h2 id="loginTitle">连接你的家庭影院</h2><p id="loginHint">正在连接电视…</p>
 <form id="loginForm"><input name="username" autocomplete="username" value="酷酷影院家长" readonly style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
 <div id="pairField" hidden><label for="code">电视屏幕上的 8 位配对码</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="8"></div>
 <label for="password" id="passwordLabel">管理员密码</label><input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
 <label id="setupExitOption" class="checkline" hidden><input id="setupExitPassword" type="checkbox">退出影院需要家长密码（使用本次设置的密码）</label><label id="privacyConsent" class="checkline" hidden><input id="privacyAccepted" type="checkbox">我是监护人，已阅读并同意<a href="/privacy" target="_blank" rel="noopener">本地数据处理说明</a>。不同意可关闭页面，暂不启用儿童播放。</label><button id="loginButton" class="spaced" type="submit" disabled>登录</button>
-</form><button id="passkeyLogin" class="secondary spaced" hidden>Face ID / 通行密钥登录</button><p id="passkeyLoginHint" class="small" hidden></p><p class="small spaced">请使用独立的家长密码，不要与孩子分享。管理页面仅供可信家庭 Wi-Fi 使用。</p>
-</section><div id="dashboard" hidden><div class="dashboardStatus"><div class="statusHeading"><span class="statusDot"></span><span id="status">读取状态…</span></div><strong id="statusProgram">正在读取播放状态…</strong><div class="statusDetails"><span id="statusEpisode" hidden></span><span id="statusQuota"></span></div></div><section id="panel-library" class="viewPanel" role="tabpanel" aria-labelledby="nav-library"><section class="welcomeCard"><div><span class="eyebrow">OUR LITTLE CINEMA</span><h2>好故事，慢慢看。</h2><p>把喜欢的节目留在这里，<br>把观看的节奏交给你。</p><span id="programSummary" class="libraryPill">正在整理节目库…</span></div><div class="cinemaArt" aria-hidden="true"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-library"/></svg><span class="artStar one">✦</span><span class="artStar two">✧</span><i class="artDot"></i></div></section><section class="card"><div class="row wrap"><div class="grow"><h2>已选节目</h2><p class="small">孩子在电视上，只会看到这里的节目。</p></div><button id="chooseSources" class="secondary">＋ 添加节目</button></div><div class="row wrap"><button id="syncStats" class="secondary">刷新片库时长</button><span id="statsStatus" class="small"></span></div><div id="library"></div></section></section><section id="panel-playback" class="viewPanel" role="tabpanel" aria-labelledby="nav-playback" hidden><div class="viewIntro"><span class="categoryIcon playback"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-playback"/></svg></span><div><h2>播放控制</h2><p>随时了解电视在看什么。</p></div></div><section class="card currentCard"><div class="eyebrow">ON THE SCREEN</div><h2>电视正在播放</h2><div id="nowWatching" class="liveWatch" aria-live="polite">正在读取电视播放状态…</div><div class="softHint"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-time"/></svg><span>最后一集看完，再安心休息。</span></div></section><section class="card"><div class="eyebrow">TODAY</div><h2>今天还可以开启新一集的时间</h2><div class="big" id="remaining">—</div><div class="bar"><i id="usageBar"></i></div><p id="usage" class="small"></p><button id="lock">暂停孩子观看</button><p class="small spaced">暂停会立即停止本应用的播放；恢复后仍遵守片单和时间规则。</p></section><section class="card"><h2>连续播放</h2><label class="checkline"><input id="autoplay" type="checkbox">同系列自动播放下一集；最后一集看完后休息</label><p class="small">只连续播放同一系列中，已选入节目库的集数。</p></section></section><section id="panel-history" class="viewPanel" role="tabpanel" aria-labelledby="nav-history" hidden><div class="viewIntro"><span class="categoryIcon history"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-history"/></svg></span><div><h2>观看日志</h2><p>看过什么、看了多久，都有记录。</p></div></div><section class="card"><h2>观看记录</h2><p class="small">每个故事，都留下一点成长的足迹。</p><div class="historyTools"><input id="historyDate" type="date" aria-label="按开始日期筛选"><button id="historyRefresh" class="secondary">刷新记录</button><button id="historyAll" class="secondary">全部日期</button><button id="historyExport" class="secondary">导出 CSV</button><button id="historyClear" class="secondary">清除观看记录</button></div><p id="historySummary" class="small spaced"></p><div id="historyRows"></div><button id="historyMore" class="secondary" hidden>加载更多</button><p class="small spaced">北京时间显示；实际观看时长不含暂停和已识别的缓冲。保留最近 90 天、最多 1000 次。异常断开时标明最后记录时间，不猜测关机时间。</p></section></section><section id="panel-sources" class="viewPanel" role="tabpanel" aria-labelledby="nav-sources" hidden><div class="viewIntro"><span class="categoryIcon sources"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-sources"/></svg></span><div><h2>片源选择</h2><p>从家里的片库，为孩子挑选节目。</p></div></div><section class="card"><div class="row wrap"><div class="grow"><div class="eyebrow">MAC LIBRARY</div><h2>服务器上的家庭片库</h2><p class="small" id="macStatus">连接服务器上的共享电影文件夹，在这里选择给孩子看哪些。</p></div><button id="macBrowse">从服务器片库选片</button></div><button id="sourceConnection" class="secondary spaced">电脑地址与文件夹设置</button><p class="small spaced">支持子文件夹和多选；新放入的文件需刷新后选择。播放时服务器 应开机、保持联网且不处于睡眠状态。</p></section><section class="card"><div class="row wrap"><div class="grow"><div class="eyebrow">LOCAL LIBRARY</div><h2>电视本机 / U 盘片库</h2><p class="small">无服务器播放：从电视存储或 U 盘选片，电脑关机、网络断开也能观看。请保持电视系统时间准确。片单、限时和续看照常生效；手机管理需要同一 Wi-Fi，离线时可用电视家长管理。</p></div><button id="browse" class="secondary">从本机 / U 盘选片</button></div></section><section class="card"><h2>添加指定视频地址</h2><p class="small">支持可直接播放的 HTTP / HTTPS 视频地址；平台详情页、需要登录的会员视频和部分编码不能直接播放。</p><form id="addForm"><label for="title">动画片 / 集数名称</label><input id="title" maxlength="100" placeholder="例如：小兔子的森林 · 第 1 集" required><label for="uri">视频直链</label><input id="uri" type="url" placeholder="https://…/episode-01.mp4" required><button type="submit" class="spaced">加入孩子的片单</button></form></section></section><section id="panel-time" class="viewPanel" role="tabpanel" aria-labelledby="nav-time" hidden><div class="viewIntro"><span class="categoryIcon time"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-time"/></svg></span><div><h2>时间规则</h2><p>留一点期待，也留一点玩耍的时间。</p></div></div><section class="card"><h2>把时间留给生活</h2><p class="small">还有额度才能开始新一集；时长不足时先语音提醒，再允许看完本集。每日、单次额度及观看时段均在本集结束后执行，实际观看可能超出设定时长。家长暂停仍立即停止。无法读取时长的直播类地址按原限时停止。</p><form id="ruleForm"><div class="row"><div class="grow"><label for="daily">每天最多（分钟）</label><input id="daily" type="number" min="1" max="240" value="30" required></div><div class="grow"><label for="single">单次最多（分钟）</label><input id="single" type="number" min="1" max="240" value="15" required></div></div><div class="ruleTimeGrid"><div class="grow"><label for="start">可以开始观看</label><input id="start" type="time" value="17:00" required></div><div class="grow"><label for="end">结束观看</label><input id="end" type="time" value="20:00" required></div></div><label for="rest">两次观看至少休息（分钟）</label><input id="rest" type="number" min="1" max="120" value="10" required><button type="submit" class="spaced">保存时间规则</button></form></section></section><section id="panel-settings" class="viewPanel" role="tabpanel" aria-labelledby="nav-settings" hidden><div class="viewIntro"><span class="categoryIcon settings"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-settings"/></svg></span><div><h2>影院设置</h2><p>让影院按照家里的习惯运行。</p></div></div><section class="card"><details id="macSettings"><summary style="cursor:pointer;margin-top:12px">服务器状态与连接</summary><form id="macForm"><label for="macAddress">服务器片库地址</label><input id="macAddress" type="url" placeholder="http://电脑的局域网IP:8766" required><label for="macFolder">电影文件夹位置</label><input id="macFolder" autocomplete="off" placeholder="留空使用共享根目录；也可填子文件夹或已共享的完整路径"><p id="macRootInfo" class="small" style="overflow-wrap:anywhere">首次使用，请先在服务器上选择允许共享的文件夹。</p><label for="macCode">服务器片库配对码</label><input id="macCode" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="首次连接填写 10 位配对码"><p class="small">首次连接填写配对码；已配对后，会自动寻找同一局域网中的原服务器片库并更新变化的地址。手动更改地址或片源文件夹时，配对码留空。这里只改变选片范围，孩子已获准观看的片单保持不变。</p><button type="submit">保存并检查连接</button></form></details><p class="small spaced">服务器就是同一局域网内运行酷酷影院片库服务的联网电脑，无需购买专用设备。电脑须保持开机、服务运行并避免休眠；仅连上 Wi-Fi 还不能提供影片。在电脑端选择专用电影文件夹，填入服务显示的地址和配对码即可。macOS 可双击“配置电脑片库.command”配置目录、“打开家长管理.command”寻找电视；其他系统使用对应服务器启动方式。目录只读共享，不移动、不删除影片。</p></section><section class="card"><h2>日间与夜间配色</h2><p id="themeSettingStatus" class="small" style="white-space:pre-line"></p><button id="displaySettings" class="secondary">设置城市与自动切换</button></section><section class="card"><h2>电视开机入口</h2><label class="checkline"><input id="autoStart" type="checkbox">开机和待机唤醒后自动打开酷酷影院</label><p class="small">只进入选片页，不自动播放。实际启动时间取决于电视系统及其后台启动权限。分享版不带私有默认首页兼容入口；可从原厂应用列表手动打开影院。</p></section><section class="card"><h2>网络自恢复</h2><label class="checkline"><input id="networkRecovery" type="checkbox">开机及使用中自动检查、重连家庭 Wi-Fi</label><p class="small">先等待系统连接，再分阶段重连；持续失败才限频重启 Wi-Fi。已连上家庭网络时，不会因为外网或服务器 离线而重启 Wi-Fi。待机时暂停修复，正常使用中手动关闭的 Wi-Fi 不会被强行开启。</p><p id="networkStatus" class="liveWatch" aria-live="polite">正在读取网络状态…</p><div class="row wrap"><button id="networkRetry" class="secondary">立即检查网络</button><button id="networkRefresh" class="secondary">刷新恢复记录</button></div><details class="spaced"><summary>最近的连接与恢复记录</summary><p class="small">电视离线时手机暂时无法访问；重新联网后可查看。开机未校时的记录以启动后秒数辅助定位。</p><div id="networkEvents"></div></details></section><section class="card"><h2>资料查询与隐私</h2><label class="checkline"><input id="onlineMetadata" type="checkbox">允许联网查询剧集资料和封面</label><p class="small">默认关闭。开启后服务器会向 TVmaze 发送剧集名称，并访问它的图片服务；不发送观看日志、密码或本地完整路径。第三方能看到请求的 IP。关闭后只使用本地文件名、封面和视频截图，已经保存的资料仍保留。</p><p><a href="/privacy" target="_blank" rel="noopener">本地测试版隐私说明</a></p></section><section class="card"><h2>孩子使用习惯</h2><label class="checkline"><input id="showNumbers" type="checkbox">封面显示小熊数字序号</label><p class="small">电视节目封面、选集卡片和家长片单按当前列表从 1 连续编号，滚动不会重置；每季选集重新从 1 开始。方便孩子说“我要看第几个”。增减节目或顺序变化后会重新编号。</p><label class="checkline"><input id="volumeLeveling" type="checkbox">音量保持 · 减小不同视频的音量差异</label><p class="small">压低较大的声音和突发音量，较轻的声音不自动放大；不改变电视系统音量。保存后从下一次播放生效，开启后整体声音可能变轻。外接音响直通等输出是否生效取决于设备。</p><p id="volumeLevelingStatus" class="note" role="status">等待电视播放</p><label class="checkline"><input id="exitPasswordRequired" type="checkbox">退出影院需要家长密码</label><p class="small">使用现有家长管理密码，保护影院内的退出按钮、返回退出及打开系统设置的入口。电视系统主页键、输入源和其他应用不属于本应用的整机锁定范围。</p><button id="familySave">保存孩子使用设置</button></section><section class="card"><h2>声音与预览</h2><label for="voicePreset">电视提示声音</label><select id="voicePreset"><option value="gentle">默认系统语音</option><option value="sweet">轻柔语调（系统语音）</option><option value="male">低沉语调（系统语音）</option></select><div class="row wrap spaced"><button id="comfortSave">保存选择</button><button id="voicePreview" class="secondary">试听最后一集提醒</button><button id="restVoicePreview" class="secondary">试听到时休息提醒</button></div><label class="checkline"><input type="checkbox" id="episodePreviews">选中剧集后自动静音预览 8 秒</label><p class="small">停留片刻才开始预览；预览片段缓存到电视本机后播放，不计观看时长、不改变续看进度；暂停观看或达到上限后不会播放。</p></section><section class="card"><h2>Face ID / 通行密钥</h2><p id="passkeyHelp" class="small">通过 HTTPS 家长入口可添加通行密钥，由 iPhone 的 Face ID 或设备验证完成登录。</p><button id="httpsHelp" class="secondary">首次 HTTPS 配置帮助</button><div id="passkeyManagement" hidden><label for="passkeyLabel">这台设备的名称</label><input id="passkeyLabel" maxlength="60" value="我的 iPhone"><button id="passkeyAdd" class="spaced">添加此设备的通行密钥</button><div id="passkeyList" class="spaced"></div><button id="passkeyRefresh" class="secondary spaced">刷新已添加设备</button></div><p class="small">影院只保存公钥，不读取脸部数据。设备验证方式由 iPhone 决定；原家长密码仍可登录。</p></section><section class="card"><h2>家长账户</h2><p class="small">使用完成后，可以退出当前设备上的家长管理。</p><button id="logout" class="secondary">退出管理</button></section><details class="card aboutCard"><summary>关于酷酷影院</summary><p class="small spaced">设置和观看记录保存在电视本机。无需云端账户；手机离开家庭 Wi-Fi 后不可访问。</p><p class="small">应用内的片单和限时有效。分享版保留原厂桌面；其他应用、语音和 HDMI 仍可使用，这不是整机儿童锁。</p><p class="small">HTTPS 入口保护手机与服务器 之间的通信；服务器与电视仍通过家庭局域网 HTTP 通信。请勿将端口映射到公网。Face ID 首次配置见上方“通行密钥”。</p><details class="spaced" id="setupHelp"><summary>首次配置与连接帮助</summary>
+</form><button id="passkeyLogin" class="secondary spaced" hidden>Face ID / 通行密钥登录</button><p id="passkeyLoginHint" class="small" hidden></p><p class="small spaced gateTip">请使用独立的家长密码，不要与孩子分享。管理页面仅供可信家庭 Wi-Fi 使用。</p></div>
+</section><div id="dashboard" hidden><div class="dashboardStatus"><div class="statusHeading"><span class="statusDot"></span><span id="status">读取状态…</span></div><strong id="statusProgram">正在读取播放状态…</strong><div class="statusDetails"><span id="statusEpisode" hidden></span><span id="statusQuota"></span></div></div><section id="panel-library" class="viewPanel" role="tabpanel" aria-labelledby="nav-library"><section class="welcomeCard"><div><span class="eyebrow">OUR LITTLE CINEMA</span><h2>好故事，慢慢看。</h2><p>把喜欢的节目留在这里，<br>把观看的节奏交给你。</p><span id="programSummary" class="libraryPill">正在整理节目库…</span></div><div class="cinemaArt" aria-hidden="true"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-library"/></svg><span class="artStar one">✦</span><span class="artStar two">✧</span><i class="artDot"></i></div></section><div class="familyBar" aria-label="家庭片库工具">
+  <button id="openFamilyLists">家庭片单</button><button id="openSend">搜索送到电视</button>
+  <button id="openAudit">片库体检</button><button id="openOffline">离线缓存</button>
+</div>
+<section class="card"><div class="row wrap"><div class="grow"><h2>已选节目</h2><p class="small">孩子在电视上，只会看到这里的节目。</p></div><button id="chooseSources" class="secondary">＋ 添加节目</button></div><div class="row wrap"><button id="syncStats" class="secondary">刷新片库时长</button><span id="statsStatus" class="small"></span></div><div id="library"></div></section></section><section id="panel-playback" class="viewPanel" role="tabpanel" aria-labelledby="nav-playback" hidden><div class="viewIntro"><span class="categoryIcon playback"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-playback"/></svg></span><div><h2>播放控制</h2><p>随时了解电视在看什么。</p></div></div><section class="card currentCard"><div class="eyebrow">ON THE SCREEN</div><h2>电视正在播放</h2><div id="nowWatching" class="liveWatch" aria-live="polite">正在读取电视播放状态…</div><div class="restControl">
+  <button type="button" id="finishEpisode" disabled>看完这集就休息</button>
+  <p class="small" id="finishHint" aria-live="polite">播放有明确时长的节目后可用。</p>
+</div>
+<div id="remoteConsole" class="familyBox">
+  <h3>手机遥控</h3>
+  <img id="remoteFrame" alt="当前节目画面缩略图" hidden>
+  <p id="remoteFrameTime" class="familyNote" hidden></p>
+  <progress id="remoteProgress" max="100" value="0"></progress>
+  <p id="remoteEta" class="familyNote" aria-live="polite"></p>
+  <div class="familyBtns" id="remoteButtons">
+    <button id="remotePlay" class="secondary">暂停本集</button>
+    <button id="remoteForward" class="secondary">快进 10 秒</button>
+    <button id="remoteNext" class="secondary">下一集</button>
+    <button id="remoteCapture" class="secondary">查看画面</button>
+  </div>
+  <div class="familyBtns spaced"><button id="remoteSend" class="secondary">搜索节目送到电视</button><button id="remoteList" class="secondary">安排今晚片单</button></div>
+  <p class="familyNote">电视在影院前台时可用。查看画面只取当前视频的一帧，切集或离开后清除。</p>
+</div>
+<div class="familyBox">
+  <h3>今天临时调整</h3><p class="familyNote" id="grantStatus"></p>
+  <div class="familyBtns"><button id="grantFive" class="secondary">加 5 分钟</button><button id="grantTen" class="secondary">加 10 分钟</button><button id="grantEpisode" class="secondary">额外一集</button><button id="resetGrant" class="secondary">撤回授权</button></div>
+  <p class="familyNote">加时增加今日、本次和当前时段额度。额外一集仅允许下一次开启有时长的节目，看完或退出即休息。均遵守开放时段和家长暂停，当天失效。已开始的一集仍按约定结束。</p>
+</div>
+</section><section class="card"><div class="eyebrow">TODAY</div><h2>今天还可以开启新一集的时间</h2><div class="big" id="remaining">—</div><div class="bar"><i id="usageBar"></i></div><p id="usage" class="small"></p><button id="lock">暂停孩子观看</button><p class="small spaced">暂停会立即停止本应用的播放；恢复后仍遵守片单和时间规则。</p></section><section class="card"><h2>连续播放</h2><label class="checkline"><input id="autoplay" type="checkbox">自动播放下一集</label><p class="small">按今晚片单或睡前片单的顺序播放，其他节目按同系列播放。不会循环，仍遵守开播策略。</p></section></section><section id="panel-history" class="viewPanel" role="tabpanel" aria-labelledby="nav-history" hidden><div class="viewIntro"><span class="categoryIcon history"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-history"/></svg></span><div><h2>观看日志</h2><p>看过什么、看了多久，都有记录。</p></div></div><section class="card"><h2>观看记录</h2><p class="small">每个故事，都留下一点成长的足迹。</p><div class="historyTools"><input id="historyDate" type="date" aria-label="按开始日期筛选"><button id="historyRefresh" class="secondary">刷新记录</button><button id="historyAll" class="secondary">全部日期</button><button id="historyExport" class="secondary">导出 CSV</button><button id="historyClear" class="secondary">清理日志或进度</button></div><p id="historySummary" class="small spaced"></p><div id="historyRows"></div><button id="historyMore" class="secondary" hidden>加载更多</button><p class="small spaced">北京时间显示；实际观看时长不含暂停和已识别的缓冲。日志保留最近 90 天内最多 1000 次。续看进度单独保存，可分别清理。异常断开时显示最后记录时间。</p></section></section><section id="panel-sources" class="viewPanel" role="tabpanel" aria-labelledby="nav-sources" hidden><div class="viewIntro"><span class="categoryIcon sources"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-sources"/></svg></span><div><h2>片源选择</h2><p>从家里的片库，为孩子挑选节目。</p></div></div><section class="card"><div class="row wrap"><div class="grow"><div class="eyebrow">MAC LIBRARY</div><h2>服务器上的家庭片库</h2><p class="small" id="macStatus">连接服务器上的共享电影文件夹，在这里选择给孩子看哪些。</p></div><button id="macBrowse">从服务器片库选片</button></div><button id="sourceConnection" class="secondary spaced">电脑地址与文件夹设置</button><p class="small spaced">支持子文件夹和多选；新放入的文件需刷新后选择。播放时服务器 应开机、保持联网且不处于睡眠状态。</p></section><section class="card"><div class="row wrap"><div class="grow"><div class="eyebrow">LOCAL LIBRARY</div><h2>电视本机 / U 盘片库</h2><p class="small">无服务器播放：从电视存储或 U 盘选片，电脑关机、网络断开也能观看。请保持电视系统时间准确。片单、限时和续看照常生效；手机管理需要同一 Wi-Fi，离线时可用电视家长管理。</p></div><button id="browse" class="secondary">从本机 / U 盘选片</button></div></section><section class="card" id="phoneEntry"><div class="row wrap"><div class="grow"><div class="eyebrow">本地收件箱</div><h2>手机无线传片</h2><p class="small">在同一家庭 Wi-Fi 下把手机或电脑里的视频存到电视。先传输，再确认加入孩子的片单。</p></div><button id="openPhone" class="secondary">传片和管理副本</button></div></section><section class="card"><h2>添加指定视频地址</h2><p class="small">支持可直接播放的 HTTP / HTTPS 视频地址；平台详情页、需要登录的会员视频和部分编码不能直接播放。</p><form id="addForm"><label for="title">动画片 / 集数名称</label><input id="title" maxlength="100" placeholder="例如：小兔子的森林 · 第 1 集" required><label for="uri">视频直链</label><input id="uri" type="url" placeholder="https://…/episode-01.mp4" required><button type="submit" class="spaced">加入孩子的片单</button></form></section></section><section id="panel-time" class="viewPanel" role="tabpanel" aria-labelledby="nav-time" hidden><div class="viewIntro"><span class="categoryIcon time"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-time"/></svg></span><div><h2>时间规则</h2><p>留一点期待，也留一点玩耍的时间。</p></div></div><section class="card"><h2>把时间留给生活</h2><p class="small">先设置每日总时长、单次上限和休息间隔。默认开放时段可跨夜，启用分日作息后按分日时段开放。下方可单独选择开播策略。</p><form id="ruleForm"><div class="row"><div class="grow"><label for="daily">每天最多（分钟）</label><input id="daily" type="number" min="1" max="240" value="30" required></div><div class="grow"><label for="single">单次最多（分钟）</label><input id="single" type="number" min="1" max="240" value="15" required></div></div><div class="ruleTimeGrid"><div class="grow"><label for="start">可以开始观看</label><input id="start" type="time" value="17:00" required></div><div class="grow"><label for="end">结束观看</label><input id="end" type="time" value="20:00" required></div></div><label for="rest">两次观看至少休息（分钟）</label><input id="rest" type="number" min="1" max="120" value="10" required><button type="submit" class="spaced">保存时间规则</button></form></section>
+<section class="card" id="familyTime">
+  <h2>什么故事来得及看完</h2>
+  <label for="fitMode">开播策略</label>
+  <select id="fitMode" class="familySelect">
+    <option value="gentle">宽松 · 看完本集再休息</option><option value="fit">适配 · 只开预计能看完的</option><option value="flex">弹性 · 允许预计多看几分钟</option>
+  </select>
+  <div id="flexField" hidden><label for="flexMinutes">最多预计延长（1–15 分钟）</label><input id="flexMinutes" type="number" value="2" min="1" max="15"></div>
+  <p class="familyNote" id="fitHint"></p>
+  <button id="saveFit">保存开播策略</button>
+  <div class="familyBox">
+    <h3>分日作息</h3><p class="familyStat" id="scheduleSummary"></p><button id="openSchedule" class="secondary">设置工作日、周末与假日</button>
+    <p class="familyNote">启用后采用这里的时段，每天总时长、单次上限和休息间隔仍按上方规则执行。</p>
+  </div>
+  <div class="familyBox">
+    <h3>睡前故事</h3>
+    <label class="checkline"><input id="bedtimeEnabled" type="checkbox">到点自动切换到睡前故事</label>
+    <div class="ruleTimeGrid"><div class="grow"><label for="quietFrom">开始</label><input type="time" id="quietFrom" value="19:30"></div><div class="grow"><label for="quietTo">结束</label><input type="time" id="quietTo" value="21:00"></div></div>
+    <p class="familyNote">此时段只允许新开睡前片单里的故事。已开始的节目可以看完，休息时间优先。</p>
+    <div class="familyBtns"><button id="editBedtime" class="secondary">编辑睡前片单</button><button id="saveBedtime">保存睡前设置</button></div>
+  </div>
+</section>
+</section><section id="panel-settings" class="viewPanel" role="tabpanel" aria-labelledby="nav-settings" hidden><div class="viewIntro"><span class="categoryIcon settings"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-settings"/></svg></span><div><h2>影院设置</h2><p>让影院按照家里的习惯运行。</p></div></div><section class="card backupBox" id="familyBackup"><details id="backupTools">
+  <summary>家庭备份与换机恢复</summary>
+  <p class="familyNote">请在家长手机或电脑浏览器中操作。退出播放后，导出加密的时间规则、长期片单、节目位置、分集、编号和续看进度。文件包含视频直链，请妥善保管。</p>
+  <p class="familyNote">不含视频、海报图片、登录凭据、临时授权和日志。换机时先完成配对，在新电视上恢复，电脑片源需重新连接确认，手机视频请重新上传，暂不加入片单，到“片库体检”重新关联。请使用可信家庭 Wi-Fi。</p>
+  <label for="backupAdmin">当前电视管理员密码</label><input id="backupAdmin" type="password" maxlength="128" autocomplete="off">
+  <label for="backupPhrase">独立的备份口令（10–128 位）</label><input id="backupPhrase" type="password" maxlength="128" autocomplete="new-password">
+  <p class="familyNote">导出时设置，恢复时填写原口令。请单独保存，丢失后无法找回。</p>
+  <button id="backupDownload">下载加密备份</button>
+  <a id="backupAgain" hidden>再次下载本次备份</a>
+  <div class="familyBox">
+    <label for="backupFile">选择要恢复的 .kuku 文件</label><input type="file" id="backupFile" accept=".kuku,application/octet-stream">
+    <button id="backupPreview" class="secondary spaced">校验并查看内容</button>
+  </div>
+  <p class="familyStat" id="backupStatus" role="status">尚未操作</p>
+  <div id="backupReview" hidden>
+    <strong>确认替换前请核对</strong><p id="restoreNotice"></p>
+    <p class="familyNote">将替换本机长期设置、节目、收藏和续看进度。已用时间、登录密码、锁定状态、日志及视频文件保留。建议先备份当前电视。</p>
+    <label class="checkline"><input type="checkbox" id="restoreCheck">我确认这是可信备份，同意替换</label>
+    <div class="familyBtns"><button id="backupCancel" class="secondary">取消</button><button id="backupApply" class="danger">确认恢复</button></div>
+  </div>
+</details></section>
+<section class="card"><details id="macSettings"><summary style="cursor:pointer;margin-top:12px">服务器状态与连接</summary><form id="macForm"><label for="macAddress">服务器片库地址</label><input id="macAddress" type="url" placeholder="http://电脑的局域网IP:8766" required><label for="macFolder">电影文件夹位置</label><input id="macFolder" autocomplete="off" placeholder="留空使用共享根目录；也可填子文件夹或已共享的完整路径"><p id="macRootInfo" class="small" style="overflow-wrap:anywhere">首次使用，请先在服务器上选择允许共享的文件夹。</p><label for="macCode">服务器片库配对码</label><input id="macCode" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="首次连接填写 10 位配对码"><p class="small">首次连接填写配对码；已配对后，会自动寻找同一局域网中的原服务器片库并更新变化的地址。手动更改地址或片源文件夹时，配对码留空。这里只改变选片范围，孩子已获准观看的片单保持不变。</p><button type="submit">保存并检查连接</button></form></details><p class="small spaced">服务器就是同一局域网内运行酷酷影院片库服务的联网电脑，无需购买专用设备。电脑须保持开机、服务运行并避免休眠；仅连上 Wi-Fi 还不能提供影片。在电脑端选择专用电影文件夹，填入服务显示的地址和配对码即可。macOS 可双击“配置电脑片库.command”配置目录、“打开家长管理.command”寻找电视；其他系统使用对应服务器启动方式。目录只读共享，不移动、不删除影片。</p></section><section class="card"><h2>日间与夜间配色</h2><p id="themeSettingStatus" class="small" style="white-space:pre-line"></p><button id="displaySettings" class="secondary">设置城市与自动切换</button></section><section class="card"><h2>电视开机入口</h2><label class="checkline"><input id="autoStart" type="checkbox">开机和待机唤醒后自动打开酷酷影院</label><p class="small">只进入选片页，不自动播放。实际启动时间取决于电视系统及其后台启动权限。分享版不带私有默认首页兼容入口；可从原厂应用列表手动打开影院。</p></section><section class="card"><h2>网络自恢复</h2><label class="checkline"><input id="networkRecovery" type="checkbox">开机及使用中自动检查、重连家庭 Wi-Fi</label><p class="small">先等待系统连接，再分阶段重连；持续失败才限频重启 Wi-Fi。已连上家庭网络时，不会因为外网或服务器 离线而重启 Wi-Fi。待机时暂停修复，正常使用中手动关闭的 Wi-Fi 不会被强行开启。</p><p id="networkStatus" class="liveWatch" aria-live="polite">正在读取网络状态…</p><div class="row wrap"><button id="networkRetry" class="secondary">立即检查网络</button><button id="networkRefresh" class="secondary">刷新恢复记录</button></div><details class="spaced"><summary>最近的连接与恢复记录</summary><p class="small">电视离线时手机暂时无法访问；重新联网后可查看。开机未校时的记录以启动后秒数辅助定位。</p><div id="networkEvents"></div></details></section><section class="card" id="programmeSettings">
+ <h2>动画封面与中文简介</h2>
+ <label class="checkline"><input id="onlineMetadata" type="checkbox">允许联网查询剧集资料和封面</label>
+ <p class="small">基础查询使用 TVmaze。关闭后只读取本地资料，保留已保存的封面和简介。</p>
+ <label class="checkline"><input id="expandedMetadata" type="checkbox">新动画自动匹配官网封面和中文简介</label>
+ <p class="small">需要配对的电脑片库在线。开启后，由电脑用清理后的片名查询 TVmaze 和中英文维基百科，并从已适配的节目官网和图片服务取图。第三方可看到请求 IP。文件路径、视频、观看记录和密码留在家中。</p>
+ <p class="small">原有系列保持原样。同文件夹封面优先，找不到官网横图时会尝试 TVmaze 和本地画面。同名版本可在片单中按首播年份选择。</p>
+ <p class="small" id="programmeStatus" role="status"></p>
+ <div class="row wrap"><button type="button" class="secondary" id="tryProgramme" hidden>试查动画片名</button><a href="/privacy" target="_blank" rel="noopener">本地数据处理说明</a></div>
+</section><section class="card" id="childOptions"><div class="eyebrow">小熊放映员</div><h2>孩子的电视体验</h2>
+<label class="checkline"><input id="kidsHome" type="checkbox">打开影院先进入儿童首页</label>
+<p class="small">先看今天能看完的故事。随时能从“全部动画”进入原海报墙。</p>
+<label class="checkline"><input id="restScreen" type="checkbox">休息时显示小熊休息页</label>
+<p class="small">显示下次可看的时间，静置一分钟后画面变暗。按遥控器唤醒，返回首页仍遵守限制。</p>
+<label class="checkline"><input id="bearGreeting" type="checkbox">进入影院时小熊向孩子问好</label>
+<label class="checkline"><input id="speakCovers" type="checkbox">停在封面上时读出节目名和集数</label>
+<p class="small">停留约一秒后点读，快速移动时保持安静。优先使用电视中文离线语音。缺少语音时，家庭版可读出编号，分享版显示文字。<br><span id="bearStatus"></span></p>
+<label class="checkline"><input id="fixedNumbers" type="checkbox">固定小熊编号</label>
+<p class="small">自动打开封面序号。增删节目时保留原有编号，可在节目库编辑系列号码。有数字键的遥控器可直接选片。</p>
+<label class="checkline"><input id="gentleKeys" type="checkbox">遥控器防误触</label>
+<p class="small">播放时禁用快进、快退和直接切集。按两次返回键确认离开播放，仍可暂停。</p>
+<button id="childSave" type="button">保存电视体验</button>
+</section><section class="card"><h2>孩子使用习惯</h2><label class="checkline"><input id="showNumbers" type="checkbox">封面显示小熊数字序号</label><p class="small">电视节目封面、选集卡片和家长片单默认按列表从 1 连续编号，每季选集重新从 1 开始。开启固定编号后保留原有编号。关闭封面序号也会关闭固定编号。</p><label class="checkline"><input id="volumeLeveling" type="checkbox">音量保持 · 减小不同视频的音量差异</label><p class="small">压低较大的声音和突发音量，较轻的声音不自动放大；不改变电视系统音量。保存后从下一次播放生效，开启后整体声音可能变轻。外接音响直通等输出是否生效取决于设备。</p><p id="volumeLevelingStatus" class="note" role="status">等待电视播放</p><label class="checkline"><input id="exitPasswordRequired" type="checkbox">退出影院需要家长密码</label><p class="small">使用现有家长管理密码，保护影院内的退出按钮、返回退出及打开系统设置的入口。电视系统主页键、输入源和其他应用不属于本应用的整机锁定范围。</p><button id="familySave">保存孩子使用设置</button></section><section class="card"><h2>声音与预览</h2><label for="voicePreset">电视提示声音</label><select id="voicePreset"><option value="gentle">默认系统语音</option><option value="sweet">轻柔语调（系统语音）</option><option value="male">低沉语调（系统语音）</option></select><div class="row wrap spaced"><button id="comfortSave">保存选择</button><button id="voicePreview" class="secondary">试听最后一集提醒</button><button id="restVoicePreview" class="secondary">试听到时休息提醒</button></div><label class="checkline"><input type="checkbox" id="episodePreviews">选中剧集后自动静音预览 8 秒</label><p class="small">停留片刻才开始预览；预览片段缓存到电视本机后播放，不计观看时长、不改变续看进度；暂停观看或达到上限后不会播放。</p></section><section class="card"><h2>Face ID / 通行密钥</h2><p id="passkeyHelp" class="small">通过 HTTPS 家长入口可添加通行密钥，由 iPhone 的 Face ID 或设备验证完成登录。</p><button id="httpsHelp" class="secondary">首次 HTTPS 配置帮助</button><div id="passkeyManagement" hidden><label for="passkeyLabel">这台设备的名称</label><input id="passkeyLabel" maxlength="60" value="我的 iPhone"><button id="passkeyAdd" class="spaced">添加此设备的通行密钥</button><div id="passkeyList" class="spaced"></div><button id="passkeyRefresh" class="secondary spaced">刷新已添加设备</button></div><p class="small">影院只保存公钥，不读取脸部数据。设备验证方式由 iPhone 决定；原家长密码仍可登录。</p></section><section class="card"><h2>家长账户</h2><p class="small">使用完成后，可以退出当前设备上的家长管理。</p><button id="logout" class="secondary">退出管理</button></section><details class="card aboutCard"><summary>关于酷酷影院</summary><p class="small spaced">设置和观看记录保存在电视本机。无需云端账户；手机离开家庭 Wi-Fi 后不可访问。</p><p class="small">应用内的片单和限时有效。分享版保留原厂桌面；其他应用、语音和 HDMI 仍可使用，这不是整机儿童锁。</p><p class="small">HTTPS 入口保护手机与服务器 之间的通信；服务器与电视仍通过家庭局域网 HTTP 通信。请勿将端口映射到公网。Face ID 首次配置见上方“通行密钥”。</p><details class="spaced" id="setupHelp"><summary>首次配置与连接帮助</summary>
 <ol class="small helpSteps"><li>将电视、手机和服务器 接入同一个家庭 Wi-Fi。电视打开酷酷影院，在“家长管理”查看地址和配对码。</li><li>手机用 Safari 打开电视显示的地址，使用电视配对码设置家长密码。需要时可添加到主屏幕；更新小熊图标后，旧快捷方式可能需要重新添加。</li><li>服务器 双击本项目中的“配置电脑片库.command”，在窗口中选电影文件夹。终端会显示电脑地址和一次性配对码；允许服务器 读取你选择的文件夹即可。</li><li>进入“影院设置 → 电脑片源连接”，填写电脑地址、配对码。电影文件夹留空可浏览全部共享内容；填写共享目录内的完整路径或相对子文件夹，可缩小选片范围。</li><li>去“片源选择”按剧集、季或文件夹勾选，再点“加入片单”。仅扫描文件不会自动允许孩子观看。播放时请保持服务器 开机、联网、唤醒。</li></ol>
-<p class="small">搬动了整个片库？先在服务器 重新选择根目录，再在家长端更新位置。旧片单中的地址会失效，需要移除旧条目并重新选片，避免同名文件意外替换孩子获准看的视频。</p>
+<p class="small">搬动了整个片库？先在服务器 重新选择根目录，再在家长端更新位置。可在“节目库 → 片库体检”中核对并重新关联原片。</p>
 </details><details class="spaced" id="transportHelp"><summary>HTTP、加密与家庭网络</summary><p class="small">当前手机管理和服务器 片源连接使用 HTTP，没有传输加密。配对码、家长密码及视频签名用于限制访问，不能代替 HTTPS 加密。请仅在自己信任的家庭 Wi-Fi 内使用，不要把这些端口映射到公网。</p><p class="small">本版本无需安装证书。直接把地址的 http 改成 https 不会开启加密；HTTPS 需要服务端证书和设备信任配置，当前尚未提供这个配置入口。</p></details>
 <details class="spaced"><summary>连接不上时怎么排查</summary><ol class="small helpSteps"><li>先看电视上方网络状态；Wi-Fi 未连接时，在电视家长管理中检查网络。</li><li>服务器 应保持唤醒，电脑地址需与当前 IP 一致。换路由器后请重新检查地址；可在路由器中为电视和服务器 保留固定地址。</li><li>更换服务器 配对码：在项目目录的终端运行 <code>python3 mac_library/manage.py pair-code</code>；查看服务状态用 <code>python3 mac_library/manage.py status</code>。</li><li>目录不可用时，检查外置硬盘是否连接、文件夹是否移动，以及服务器 是否允许片库程序读取该位置。</li></ol></details><span class="versionTag">酷酷影院 <span data-app-version></span> · 家庭局域网测试版</span></details></section></div>
 <footer class="appFooter">酷酷影院 · 给好故事留一点时间</footer>
 </main><nav id="functionDock" hidden class="functionDock" role="tablist" aria-label="家长端功能"><button type="button" id="nav-library" class="dockButton library" role="tab" data-view="library" aria-controls="panel-library" aria-selected="true" tabindex="0"><span class="dockIcon"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-library"/></svg></span><span>节目库</span></button><button type="button" id="nav-playback" class="dockButton playback" role="tab" data-view="playback" aria-controls="panel-playback" aria-selected="false" tabindex="-1"><span class="dockIcon"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-playback"/></svg></span><span>播放控制</span></button><button type="button" id="nav-history" class="dockButton history" role="tab" data-view="history" aria-controls="panel-history" aria-selected="false" tabindex="-1"><span class="dockIcon"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-history"/></svg></span><span>观看日志</span></button><button type="button" id="nav-sources" class="dockButton sources" role="tab" data-view="sources" aria-controls="panel-sources" aria-selected="false" tabindex="-1"><span class="dockIcon"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-sources"/></svg></span><span>片源选择</span></button><button type="button" id="nav-time" class="dockButton time" role="tab" data-view="time" aria-controls="panel-time" aria-selected="false" tabindex="-1"><span class="dockIcon"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-time"/></svg></span><span>时间规则</span></button><button type="button" id="nav-settings" class="dockButton settings" role="tab" data-view="settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1"><span class="dockIcon"><svg class="drawnIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-settings"/></svg></span><span>影院设置</span></button></nav></div>
+<dialog id="familySheet" class="familySheet" aria-labelledby="familyHeading">
+  <div class="familyTail"><h2 id="familyHeading">家庭片单</h2><button class="secondary" id="familyClose">关闭</button></div>
+  <div class="familyBody" id="familyBody"></div>
+  <div class="familyTail foot"><p id="familyMessage" role="status"></p><button id="familyApply">保存</button></div>
+</dialog>
 <dialog id="fileDialog"><div class="localHead"><div class="row"><h2 class="grow">选择本机 / U 盘动画片</h2><button id="closeFiles" class="secondary">关闭</button></div><p class="small">勾选文件或整个文件夹，加入后孩子才能观看。只读取视频，不移动或删除原文件；新增文件需再次选入。请在电视允许存储访问。</p><div class="row wrap"><button id="rootFiles" class="secondary">存储设备</button><button id="upFiles" class="secondary">上一层</button><button id="refreshFiles" class="secondary">刷新</button></div><p id="filePath" class="path"></p></div><div id="files"></div><div class="localFoot"><div class="row wrap"><button id="prevFiles" class="secondary">前 100 项</button><button id="nextFiles" class="secondary">后 100 项</button><button id="allFiles" class="secondary">选择本页</button><button id="clearFiles" class="secondary">清空选择</button></div><p id="localProgress" class="small" role="status" aria-live="polite"></p><div class="row"><button id="importFiles" class="grow">加入片单</button><button id="cancelImport" class="secondary" hidden>取消导入</button></div></div></dialog>
+<dialog id="phoneDialog" aria-labelledby="phoneHeading">
+ <div class="row phoneHeading">
+   <div class="grow"><div class="eyebrow">本地收件箱</div><h2 id="phoneHeading">手机无线传片</h2></div>
+   <button id="closePhone" type="button" class="secondary">关闭</button>
+ </div>
+ <div class="phoneInner">
+  <div class="phoneDrop">
+   <div class="row wrap"><strong class="grow" id="phoneSpace">正在检查电视空间…</strong><button id="phoneRefresh" class="secondary">刷新</button></div>
+   <p class="small">选择自备视频，单个最多 4 GB。传输期间请保持页面打开。暂停或断开后，重新选择同一文件即可续传。</p>
+   <input id="phoneFiles" type="file" accept="video/*,.mp4,.m4v,.mov,.mkv,.avi,.webm,.ts" multiple>
+   <div class="row wrap"><button id="phoneChoose">选择视频</button><button id="phoneStop" class="secondary" hidden>暂停传输</button></div>
+   <div id="phoneProgress" hidden><progress max="100" value="0" id="phoneBar"></progress><p id="phoneLabel" class="small"></p></div>
+   <p id="phoneNotice" role="status" aria-live="polite"></p>
+  </div>
+  <div class="row wrap"><h3 class="grow">电视上的副本</h3><button class="secondary" type="button" id="phoneAll">全选待加入</button></div>
+  <div id="phoneList" aria-label="传输中的视频和已保存副本"></div>
+  <p class="small">上传后需勾选并加入片单，孩子才能观看。移出片单后可在这里删除副本，不会改动手机原文件。卸载应用或清除应用数据也会移除这些副本。</p>
+ </div>
+ <div class="phoneFoot">
+  <label for="phoneAlbum">加入哪个系列</label>
+  <div class="row wrap"><input class="grow" id="phoneAlbum" maxlength="60" value="手机传片" placeholder="例如：周末故事">
+  <button disabled id="phoneApprove">加入片单（0）</button></div>
+ </div>
+</dialog>
+<dialog id="partsDialog" aria-labelledby="partsHeading">
+ <div class="row"><div class="grow"><div class="eyebrow">虚拟分集</div><h2 id="partsHeading">将合集拆为小故事</h2></div><button id="partsClose" type="button" class="secondary">关闭</button></div>
+ <div class="partsBody" id="partsBody">
+ <h3 id="partsName"></h3><p class="small" id="partsSummary"></p>
+ <div id="partsWork" hidden>
+  <div class="cutTools"><div class="row wrap"><div class="grow"><label for="partMinutes">每集约几分钟</label><input id="partMinutes" type="number" min="0.1" max="300" step="0.1" value="5" inputmode="decimal"></div>
+  <button type="button" class="secondary" id="partsEven">按时长生成</button></div>
+  <button id="partsAuto" type="button" class="secondary">从原片读取章节</button></div>
+  <label for="partsRows">每行写一个开始时间和标题</label>
+  <p class="small">第一行从 00:00 开始，支持 分:秒 或 时:分:秒。最后一集自动到片尾。生成后仍可以手动调整。</p>
+  <textarea id="partsRows" rows="5" spellcheck="false" placeholder="00:00 早上好&#10;04:32 小熊去散步"></textarea>
+  <strong id="partsCount"></strong><div id="partsPreview"></div>
+  <p class="small">只改片单，不剪切原文件。会按新范围计算续看位置，每集结束后重新检查观看规则。</p>
+ </div>
+ </div><div class="partsFooter">
+ <p id="partsError" class="inlineError" role="alert"></p>
+ <div class="row wrap"><button id="partsSave" disabled>确认分集</button><button id="partsRestore" class="secondary" hidden>恢复整片</button></div></div>
+</dialog>
+<dialog id="clearDialog"><h2>清理记录</h2>
+<form id="clearForm"><label for="clearScope">清理范围</label><select id="clearScope">
+<option value="history">仅清除观看日志，保留续看位置</option><option value="progress">仅清除续看和完成标记，保留日志</option><option value="all">清除日志和全部续看进度</option></select>
+<p class="small">此操作无法撤销，不会重置观看额度。请先停止播放。</p>
+<label for="clearPassword">家长密码</label><input type="password" id="clearPassword" autocomplete="current-password" required minlength="8" maxlength="128">
+<p id="clearError" class="small" role="alert"></p><div class="row wrap spaced"><button id="clearCancel" type="button" class="secondary">取消</button><button class="danger" type="submit">确认清除</button></div></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<dialog id="seriesDialog"><h2>编辑系列资料</h2><form id="seriesForm"><input id="seriesKey" type="hidden"><label for="seriesTitle">系列名称</label><input id="seriesTitle" maxlength="120" required><label for="seriesSummary">简介</label><textarea id="seriesSummary" maxlength="600" rows="5"></textarea><p class="small">手动修改的名称和简介会保留，刷新资料不会覆盖。封面优先读取服务器同文件夹的 poster.jpg / poster.png，其次匹配海报或截取视频画面。</p><div class="row spaced"><button type="submit">保存资料</button><button id="seriesCancel" type="button" class="secondary">取消</button></div></form></dialog>
+<dialog id="programmeDialog" aria-labelledby="programmeHeading">
+ <div class="programmeHead"><div><div class="eyebrow">动画资料</div><h2 id="programmeHeading">试查动画片名</h2></div>
+ <button class="secondary" type="button" id="closeProgramme">关闭</button></div>
+ <p class="small" id="programmeHelp"></p>
+ <button id="programmeQueue" type="button" class="secondary" hidden>按原文件夹名自动补齐</button>
+ <form id="programmeForm"><label for="programmeTitle">片名或原名，可加首播年份</label>
+ <div class="programmeSearch"><input id="programmeTitle" placeholder="例如 布鲁伊 (2018)" maxlength="120" required autocomplete="off">
+ <button id="programmeSearch" type="submit">查找</button></div></form>
+ <div id="programmeMessage" role="status" aria-live="polite"></div>
+ <div id="programmeYears" class="row wrap"></div>
+ <div id="programmeResult" hidden>
+  <img id="programmeImage" alt="查询到的节目封面" hidden>
+  <div class="programmeCopy"><h3 id="programmeName"></h3><p id="programmeIntro"></p><div id="programmeCredits"></div></div>
+ </div>
+ <button id="programmeApply" type="button" hidden>应用这份资料</button>
+</dialog>
+<dialog id="coverDialog" aria-labelledby="coverHeading">
+ <h2 id="coverHeading">更换封面</h2><div id="coverName"></div>
+ <img id="coverPreview" alt="电视封面预览" hidden>
+ <p class="small">选择 JPG 或 PNG，预览会按电视横版居中裁切。图片保存在家里的电视上，原封面随时可以恢复。</p>
+ <label for="coverFile">选择一张图片</label>
+ <input id="coverFile" type="file" accept="image/jpeg,image/png">
+ <p id="coverError" role="alert" class="inlineError"></p>
+ <div class="row"><button id="coverSave" type="button" disabled>使用这张封面</button><button id="coverCancel" type="button" class="secondary">取消</button></div>
+</dialog>
+<dialog id="seriesDialog"><h2>编辑系列资料</h2><form id="seriesForm"><input id="seriesKey" type="hidden"><label for="seriesTitle">系列名称</label><input id="seriesTitle" maxlength="120" required><div id="numberEditor" hidden><label for="seriesNumber">固定小熊编号</label><input type="number" min="1" max="99999" step="1" id="seriesNumber" inputmode="numeric"></div><p id="seriesError" role="alert" class="inlineError"></p><label for="seriesSummary">简介</label><textarea id="seriesSummary" maxlength="600" rows="5"></textarea><p class="small">手动修改的名称和简介会保留，刷新资料不会覆盖。更换的封面会保留，恢复原封面后可重新匹配资料。</p><div class="row spaced"><button type="submit">保存资料</button><button id="seriesCancel" type="button" class="secondary">取消</button></div></form></dialog>
 <dialog id="displayDialog" aria-labelledby="displayTitle"><div class="row"><h2 id="displayTitle" class="grow">显示与亮度</h2><button id="displayClose" class="secondary">关闭</button></div><p id="solarSummary" class="small" style="white-space:pre-line"></p><form id="displayForm"><label for="themeMode">影院配色</label><select id="themeMode"><option value="auto">自动 · 跟随日出日落</option><option value="light">始终日间</option><option value="dark">始终夜间</option></select><p class="small">选择“自动”后，按下方保存的城市每天计算日出日落。选择“始终日间 / 夜间”则保持该配色。</p><label for="themeCity">手动选择电视所在城市</label><select id="themeCity"><option value="">请选择城市</option><option value="北京|39.90|116.40">北京</option><option value="上海|31.23|121.47">上海</option><option value="广州|23.13|113.26">广州</option><option value="深圳|22.54|114.06">深圳</option><option value="杭州|30.27|120.15">杭州</option><option value="南京|32.06|118.80">南京</option><option value="成都|30.57|104.07">成都</option><option value="重庆|29.56|106.55">重庆</option><option value="武汉|30.59|114.30">武汉</option><option value="西安|34.34|108.94">西安</option><option value="custom">其他城市 / 自定义</option></select><p class="small">可自行选择城市；没有你的城市时选“其他城市 / 自定义”，填写坐标，只需城市位置，无需家庭详细住址。</p><button type="button" id="locateTheme" class="secondary">用手机位置设置自动模式</button><p id="locationHint" class="small" role="status"></p><div id="customLocation" hidden><label for="themeCityName">城市名称</label><input id="themeCityName" maxlength="60" placeholder="例如：家庭所在城市"><div class="row"><div class="grow"><label for="themeLat">纬度</label><input id="themeLat" inputmode="decimal" type="number" min="-90" max="90" step="any"></div><div class="grow"><label for="themeLon">经度</label><input id="themeLon" inputmode="decimal" type="number" min="-180" max="180" step="any"></div></div><label for="themeZone">时区</label><input id="themeZone" value="Asia/Shanghai"></div><p class="small">按城市中心估算日出日落，每天自动更新，不需要定位权限。日落后用深色，日出后恢复日间配色。</p><button type="submit">保存配色设置</button></form><div class="brightnessSection"><h3>电视亮度</h3><p id="brightnessValue" class="small">请在电视原厂面板中调节亮度。</p><button type="button" id="brightnessSettings" class="secondary">在电视上打开亮度面板</button><p class="small spaced">打开后使用遥控器调节亮度，按返回键回到影院。当前机型未开放可靠的直接调节接口，因此不显示未经确认的亮度数值。请结合房间照明调整；夜间配色不改变视频色彩。</p></div></dialog>
 <dialog id="macDialog" aria-labelledby="macPickerTitle"><div class="pickerHeader"><div class="pickerHeading"><h2 id="macPickerTitle">选择服务器动画片</h2><span class="pickerBuild" data-app-version></span></div><button id="macClose" class="secondary">关闭</button></div><div class="pickerModes"><button id="macSeries" class="secondary">按剧集</button><button id="macFolders" class="secondary">按文件夹</button><button id="macRefresh" class="secondary">刷新</button></div><div class="pickerPath"><button id="macBack" class="secondary" hidden>← 返回</button><button id="macRoot" class="secondary" hidden>根目录</button><button id="macUp" class="secondary" hidden>上一层</button><p id="macPath" class="path"></p></div><div id="macFiles" tabindex="0" aria-label="可选择的服务器动画片"></div><div class="pickerFooter"><p id="macMessage" role="alert" hidden></p><div class="pickerSelection"><button id="macSelectAll" class="secondary">全选当前</button><button id="macClear" class="secondary">清空</button><p id="macSelectionInfo" class="small" aria-live="polite"></p></div><button id="macAdd" disabled>加入片单（0）</button></div></dialog>
 <script>
 // TCL Android 9 ships WebView 66: preserve one dashboard without unsupported DOM calls.
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);for(const n of arguments)this.append(n)};
 
-if(new URLSearchParams(location.search).get('tv')==='1')document.body.classList.add('tvAdmin');
-const APP_VERSION="1.2.0beta4-share";document.querySelectorAll("[data-app-version]").forEach(e=>e.textContent=APP_VERSION);
+if(new URLSearchParams(location.search).get('tv')==='1'){
+ document.body.classList.add('tvAdmin','signingIn');
+ if(new URLSearchParams(location.search).get('night')==='1')document.documentElement.dataset.theme='dark';
+ document.querySelector('.gateTip').textContent='按返回键退出管理，5 分钟无操作自动退出。';
+}
+const APP_VERSION="1.6.2beta3-share";document.querySelectorAll("[data-app-version]").forEach(e=>e.textContent=APP_VERSION);
 'use strict';
-const $=id=>document.getElementById(id);let configured=false,live=null,filled=false,libraryKey='',authenticated=false,refreshing=false,toastTimer;
+const $=id=>document.getElementById(id);let configured=false,live=null,filled=false,libraryKey='',authenticated=false,refreshing=null,queuedRefresh=null,queuedForce=false,toastTimer;
 // Size for browser bars / keyboard; never translate the fixed UI on viewport scroll.
 // Repositioning from offsetTop during rubber-banding fights the native gesture.
 let viewportFrame=0,viewportSettle=0;
@@ -195,12 +560,35 @@ window.addEventListener('focusin',settleViewport);window.addEventListener('focus
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)settleViewport()});
 if(window.visualViewport)visualViewport.addEventListener('resize',queueViewportFit);
 const viewNames=['library','playback','history','sources','time','settings'];
-function selectView(name,focus=false){if(!viewNames.includes(name))name='library';for(const view of viewNames){$('panel-'+view).hidden=view!==name;const button=$('nav-'+view);button.setAttribute('aria-selected',view===name?'true':'false');button.tabIndex=view===name?0:-1}if(focus)$('nav-'+name).focus();if(name==='history'&&authenticated)loadHistory().catch(e=>toast(e.message));if(name==='settings'&&authenticated)loadNetwork().catch(e=>toast(e.message));$('pageScroll').scrollTo({top:0,behavior:'instant'})}
+function selectView(name,focus=false){clearTimeout(toastTimer);$('toast').textContent='';if(!viewNames.includes(name))name='library';for(const view of viewNames){$('panel-'+view).hidden=view!==name;const button=$('nav-'+view);button.setAttribute('aria-selected',view===name?'true':'false');button.tabIndex=view===name?0:-1}if(focus)$('nav-'+name).focus();if(name==='history'&&authenticated)loadHistory().catch(e=>toast(e.message));if(name==='settings'&&authenticated)loadNetwork().catch(e=>toast(e.message));$('pageScroll').scrollTo({top:0,behavior:'instant'})}
 for(const [index,name] of viewNames.entries()){$('nav-'+name).onclick=()=>{location.hash=name;selectView(name)};$('nav-'+name).onkeydown=e=>{let next=index;if(e.key==='ArrowRight')next=(index+1)%viewNames.length;else if(e.key==='ArrowLeft')next=(index+viewNames.length-1)%viewNames.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=viewNames.length-1;else return;e.preventDefault();location.hash=viewNames[next];selectView(viewNames[next],true)}}
 window.addEventListener('hashchange',()=>selectView(location.hash.slice(1)));selectView(location.hash.slice(1));
 $('chooseSources').onclick=()=>{location.hash='sources';selectView('sources')};
 function toast(message){if($('macDialog').open){pickerMessage(message);return;}$('toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',5000)}
-async function api(path,body={}){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'});const j=await r.json();if(!r.ok){if(r.status===401){authenticated=false;$('dashboard').hidden=true;$('functionDock').hidden=true;$('loginCard').hidden=false}throw Error(j.error||'操作未完成')}return j}
+async function api(path,body={}){
+ const request={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'};
+ let timer;
+ if(path.startsWith('phone/')&&typeof AbortController!=='undefined'){
+  const abort=new AbortController();request.signal=abort.signal;
+  timer=setTimeout(()=>abort.abort(),path==='phone/chunk'?18000:35000);
+ }
+ try{
+  const response=await fetch('/api/'+path,request);
+  const result=await response.json();
+  if(!response.ok){
+   if(response.status===401){
+    authenticated=false;sessionClean();
+    for(const modal of document.querySelectorAll('dialog[open]'))modal.close();
+    $('dashboard').hidden=true;$('functionDock').hidden=true;$('loginCard').hidden=false;document.body.classList.add('signingIn');
+   }
+   throw Error(result.error||'操作未完成');
+  }
+  return result;
+ }catch(e){
+  if(e.name==='AbortError')throw new TypeError('电视响应超时。请刷新收件箱，重新选择原文件可续传。');
+  throw e;
+ }finally{clearTimeout(timer)}
+}
 async function task(button,fn){button.disabled=true;try{await fn()}catch(e){toast(e.message||'电视连接中断，请检查网络')}finally{button.disabled=false}}
 async function init(){try{const r=await fetch('/api/public',{cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();configured=j.configured;$('pairField').hidden=configured;$('privacyConsent').hidden=configured;$('setupExitOption').hidden=configured;$('privacyAccepted').required=!configured;$('loginTitle').textContent=configured?'欢迎回来，家长':'第一次见面，先完成配对';$('loginHint').textContent=configured?'输入家长密码，管理片单和观看时间。':'用电视上的配对码，为这个影院设置家长密码。';$('passwordLabel').textContent=configured?'管理员密码':'设置管理员密码（至少 8 位）';$('password').autocomplete=configured?'current-password':'new-password';$('loginButton').textContent=configured?'登录家长管理':'配对并设置密码';$('loginButton').disabled=false;try{await load(true);await loadHistory()}catch(e){} }catch(e){$('loginHint').textContent='电视暂时无法连接。请确认手机和电视在同一 Wi-Fi，并打开电视上的酷酷影院。'}}
 $('loginForm').onsubmit=e=>{e.preventDefault();task($('loginButton'),async()=>{await api(configured?'login':'setup',{code:$('code').value,password:$('password').value,privacyAccepted:$('privacyAccepted').checked,exitPasswordRequired:$('setupExitPassword').checked});configured=true;$('password').value='';$('code').value='';filled=false;await load(true);await loadHistory();toast('已进入家长管理')})};
@@ -226,7 +614,282 @@ $('displayForm').onsubmit=e=>{e.preventDefault();task(e.submitter,async()=>{
  else if(body.mode==='auto')throw Error('请先选择电视所在城市');
  const d=await api('display/settings',body);applyTheme(d);$('solarSummary').textContent=d.note;await load();toast('配色设置已保存');
  })};
+const childKeys=['kidsHome','restScreen','fixedNumbers','gentleKeys','bearGreeting','speakCovers'];
+const inboxSelected=new Set();
+let phoneBusy=false,phonePause=false,inboxItems=[],phoneTicket=0;
+function sizeText(bytes){
+ if(bytes>=1073741824)return (bytes/1073741824).toFixed(2)+' GB';
+ if(bytes>=1048576)return (bytes/1048576).toFixed(1)+' MB';
+ return Math.max(0,Math.ceil(bytes/1024))+' KB';
+}
+function phoneMessage(msg,bad=false){
+ $('phoneNotice').textContent=msg;$('phoneNotice').classList.toggle('problem',bad);
+ if(bad)$('phoneNotice').scrollIntoView({block:'nearest'});
+}
+function asBase64(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+  reader.onerror=()=>reject(Error('手机未能读取该文件，请重新选择。'));reader.readAsDataURL(blob);
+ });
+}
+function phoneButtons(){
+ $('phoneChoose').disabled=phoneBusy;$('phoneRefresh').disabled=phoneBusy;
+ $('phoneStop').hidden=!phoneBusy||$('phoneProgress').hidden;
+ $('phoneAll').disabled=phoneBusy||!inboxItems.some(f=>f.ready&&!f.approved);
+ $('phoneApprove').disabled=phoneBusy||!inboxSelected.size;
+ $('phoneApprove').textContent='加入片单（'+inboxSelected.size+'）';
+ for(const b of $('phoneList').querySelectorAll('button'))b.disabled=phoneBusy;
+}
+function drawInbox(){
+ const list=$('phoneList');list.replaceChildren();
+ const pending=inboxItems.filter(f=>f.ready&&!f.approved);
+ for(const id of inboxSelected)if(!pending.some(f=>f.id===id))inboxSelected.delete(id);
+ if(!inboxItems.length){
+  const blank=document.createElement('p');blank.className='small';blank.textContent='收件箱还是空的，先从手机选择视频吧。';list.append(blank);
+ }
+ for(const f of inboxItems){
+  const row=document.createElement('div');row.className='inboxFile';
+  const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';
+  check.checked=inboxSelected.has(f.id);check.disabled=!f.ready||f.approved;
+  check.onchange=()=>{if(check.checked)inboxSelected.add(f.id);else inboxSelected.delete(f.id);phoneButtons()};
+  const texts=document.createElement('span'),name=document.createElement('span'),desc=document.createElement('small');
+  name.textContent=f.name;desc.textContent=f.approved?'已在片单':f.ready?'待加入 · '+mediaTime(f.durationMs):f.scanning?'正在校验':f.offset===f.size?'待校验':'已传 '+sizeText(f.offset)+'，可重新选择原文件续传';
+  desc.textContent+=' · '+sizeText(f.size);
+  texts.append(name,desc);label.append(check,texts);row.append(label);
+  if(!f.ready&&!f.approved&&!f.scanning&&f.offset===f.size){
+   const retry=document.createElement('button');retry.className='secondary';retry.textContent='校验';
+   retry.onclick=()=>inboxAction(async()=>{await api('phone/finish',{id:f.id});inboxSelected.add(f.id);phoneMessage('校验通过，请确认加入片单。')});row.append(retry);
+  }
+  if(!f.approved&&!f.scanning){
+   const remove=document.createElement('button');remove.className='secondary';remove.textContent=f.ready?'删除副本':'取消传输';
+   remove.onclick=()=>{if(confirm('确认删除电视上的“'+f.name+'”副本？手机原文件会保留。'))inboxAction(async()=>{
+    await api('phone/delete',{id:f.id});inboxSelected.delete(f.id);phoneMessage('已删除电视副本。');
+   })};row.append(remove);
+  }
+  list.append(row);
+ }
+ phoneButtons();
+}
+async function refreshInbox(){
+ const ticket=++phoneTicket;
+ const info=await api('phone/list');
+ if(ticket!==phoneTicket||!$('phoneDialog').open)return;
+ inboxItems=info.files||[];
+ $('phoneSpace').textContent='可接收 '+sizeText(Math.max(0,info.free-info.reserve))+' · 已预留 '+sizeText(info.reserve);
+ drawInbox();
+}
+async function inboxAction(fn){
+ if(phoneBusy)return;
+ phoneBusy=true;phoneButtons();phoneMessage('');
+ try{await fn();await refreshInbox()}catch(e){phoneMessage(e.message||'连接中断，请刷新后重试。',true)}
+ finally{phoneBusy=false;phoneButtons()}
+}
+function canContinue(){
+ if(phonePause||!authenticated||!$('phoneDialog').open)throw Error('已暂停。重新选择原文件即可续传。');
+}
+async function uploadOne(file,index,total){
+ const label=(index+1)+' / '+total+' · '+file.name;
+ $('phoneLabel').textContent=label+' · 正在检查';$('phoneBar').value=0;
+ if(file.size>4294967296||file.size<32)throw Error('请选择大小不超过 4 GB 的有效视频。');
+ const sample=(await Promise.all([0,Math.floor(file.size/2),Math.max(0,file.size-4096)].map(start=>asBase64(file.slice(start,start+4096))))).join(',');
+ canContinue();
+ const task=await api('phone/start',{name:file.name,size:file.size,modified:file.lastModified||0,sample});
+ if(task.ready){if(!task.approved)inboxSelected.add(task.id);return task.approved?'already':'ready'}
+ let offset=task.offset;
+ if(offset){
+  $('phoneLabel').textContent=label+' · 正在核对已传内容';
+  const start=Math.max(0,offset-32768),data=await asBase64(file.slice(start,offset));canContinue();
+  const verified=await api('phone/chunk',{id:task.id,offset:start,data,verify:true});
+  if(verified.offset!==offset)throw Error('续传位置已变化，请重新选择原文件。');
+ }
+ // The legacy HTTPS helper forwards JSON requests up to 64 KiB.
+ const chunk=location.protocol==='https:'?45*1024:384*1024;
+ while(offset<file.size){
+  canContinue();
+  const end=Math.min(file.size,offset+chunk),data=await asBase64(file.slice(offset,end));canContinue();
+  let sent;
+  for(let attempt=0;attempt<3;attempt++){
+   try{sent=await api('phone/chunk',{id:task.id,offset,data});break}
+   catch(e){if(!(e instanceof TypeError)||attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,450*(attempt+1)));canContinue()}
+  }
+  if(!sent||sent.offset!==end)throw Error('进度已变化，请重新选择原文件继续。');
+  offset=end;const pct=Math.floor(100*offset/file.size);
+  $('phoneBar').value=pct;$('phoneLabel').textContent=label+' · '+pct+'% · '+sizeText(offset)+' / '+sizeText(file.size);
+ }
+ canContinue();$('phoneLabel').textContent=label+' · 电视正在校验视频';
+ const finished=await api('phone/finish',{id:task.id});
+ if(!finished.ready)throw Error('校验未完成，请刷新收件箱。');
+ if(!finished.approved)inboxSelected.add(task.id);return 'ready';
+}
+$('phoneFiles').onchange=async()=>{
+ const files=Array.from($('phoneFiles').files||[]);$('phoneFiles').value='';
+ if(!files.length||phoneBusy)return;
+ if(files.length>30){phoneMessage('一次最多选择 30 个视频。',true);return}
+ phoneBusy=true;phonePause=false;$('phoneProgress').hidden=false;phoneButtons();phoneMessage('');
+ let ready=0,already=0;const failures=[];
+ try{
+  for(let i=0;i<files.length;i++){
+   try{if(await uploadOne(files[i],i,files.length)==='already')already++;else ready++}
+   catch(e){
+    if(phonePause||!authenticated)break;
+    failures.push(files[i].name+' · '+(e.message||'传输中断，可重新选择续传'));
+    if(e instanceof TypeError)break;
+   }
+  }
+  if(authenticated&&$('phoneDialog').open)await refreshInbox();
+  phoneMessage((phonePause?'已暂停，请重新选择原文件续传。':'')+(ready?ready+' 个视频已就绪，请确认加入片单。':'')+
+   (already?already+' 个已在片单中。':'')+failures.slice(0,3).join('；'),failures.length>0);
+ }catch(e){phoneMessage('连接中断，重新选择原文件即可续传。',true)}
+ finally{phoneBusy=false;$('phoneProgress').hidden=true;phoneButtons()}
+};
+$('phoneChoose').onclick=()=>$('phoneFiles').click();
+$('openPhone').onclick=()=>{
+ if(phoneBusy){toast('正在结束上次传输，请稍后重试');return}
+ inboxSelected.clear();inboxItems=[];drawInbox();$('phoneDialog').showModal();$('phoneSpace').textContent='正在检查电视空间…';
+ inboxAction(async()=>{});
+};
+$('phoneRefresh').onclick=()=>inboxAction(async()=>{});
+$('phoneAll').onclick=()=>{
+ const pending=inboxItems.filter(f=>f.ready&&!f.approved);
+ if(pending.every(f=>inboxSelected.has(f.id)))inboxSelected.clear();else pending.forEach(f=>inboxSelected.add(f.id));drawInbox();
+};
+$('phoneStop').onclick=()=>{phonePause=true;phoneMessage('正在暂停…')};
+$('phoneApprove').onclick=()=>inboxAction(async()=>{
+ const result=await api('phone/approve',{ids:Array.from(inboxSelected),album:$('phoneAlbum').value.trim()});
+ inboxSelected.clear();await load();phoneMessage('已加入 '+result.added+' 集。可到节目库编辑名称或分集。');
+ $('phoneNotice').scrollIntoView({block:'nearest'});
+});
+$('closePhone').onclick=()=>$('phoneDialog').close();
+$('phoneDialog').onclose=()=>{phonePause=true;phoneTicket++;inboxSelected.clear();inboxItems=[];$('phoneList').replaceChildren()};
+let partDraft=null,partTicket=0;
+function partTime(ms){
+ const s=Math.floor(ms/1000),h=Math.floor(s/3600),min=Math.floor((s%3600)/60);
+ const two=n=>String(n).padStart(2,'0');
+ return (h?h+':':'')+two(min)+':'+two(s%60)+(ms%1000?'.'+String(ms%1000).padStart(3,'0'):'');
+}
+function parseParts(text,total){
+ const lines=text.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ if(lines.length<2||lines.length>200)throw Error('需要 2–200 个分集点。');
+ const cuts=lines.map((line,i)=>{
+  const m=line.replace(/：/g,':').match(/^(?:(\d+):)?(\d+):([0-5]\d)(?:\.(\d{1,3}))?(?:\s+(.+))?$/);
+  if(!m||(m[1]&&Number(m[2])>59))throw Error('第 '+(i+1)+' 行的时间格式不正确，例如 03:20。');
+  const startMs=((Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]))*1000)+Number((m[4]||'').padEnd(3,'0'));
+  const title=(m[5]||'').trim()||'第 '+(i+1)+' 集';
+  if(title.length>100)throw Error('第 '+(i+1)+' 行的标题超过 100 字。');
+  return {startMs,title};
+ });
+ if(cuts[0].startMs!==0)throw Error('第一集需要从 00:00 开始。');
+ cuts.forEach((cut,i)=>{
+  const end=i+1===cuts.length?total:cuts[i+1].startMs;
+  if(end>total||end-cut.startMs<1000)throw Error('请检查第 '+(i+1)+' 集，每集至少 1 秒，结束时间不能超过原片。');
+ });
+ return cuts;
+}
+function previewParts(){
+ $('partsError').textContent='';$('partsSave').disabled=true;$('partsPreview').replaceChildren();$('partsCount').textContent='';
+ if(!partDraft||!partDraft.durationMs)return;
+ try{
+  const cuts=parseParts($('partsRows').value,partDraft.durationMs);
+  $('partsCount').textContent='预览 · '+cuts.length+' 集';
+  for(let i=0;i<cuts.length;i++){
+   const el=document.createElement('div'),title=document.createElement('span'),time=document.createElement('small');
+   const end=i+1===cuts.length?partDraft.durationMs:cuts[i+1].startMs;
+   title.textContent=cuts[i].title;
+   time.textContent=partTime(cuts[i].startMs)+' – '+partTime(end)+'  ·  '+mediaTime(end-cuts[i].startMs);
+   el.append(title,time);$('partsPreview').append(el);
+  }
+  $('partsSave').disabled=false;
+  return cuts;
+ }catch(e){$('partsError').textContent=e.message}
+}
+function fillParts(cuts){
+ $('partsRows').value=cuts.map((c,i)=>partTime(c.startMs)+' '+(c.title||'第 '+(i+1)+' 集')).join('\n');previewParts();
+}
+async function openParts(id){
+ const ticket=++partTicket;partDraft=null;
+ $('partsName').textContent='读取原片…';$('partsError').textContent='';$('partsSummary').textContent='';
+ $('partsRestore').hidden=true;$('partsWork').hidden=true;$('partsSave').disabled=true;$('partsRows').value='';
+ $('partsDialog').showModal();$('partsBody').scrollTop=0;
+ try{
+  const info=await api('parts/info',{id});if(ticket!==partTicket)return;
+  partDraft={...info,id};$('partsName').textContent=info.title;
+  $('partsSummary').textContent='原片 · '+mediaTime(info.durationMs);
+  if(!info.durationMs)throw Error('请先刷新片库时长，或在电视上播放一次后再打开这里。');
+  $('partsRestore').hidden=!info.cuts.length;$('partsWork').hidden=false;
+  $('partsAuto').hidden=!['mac','local','phone'].includes(info.source);
+  $('partsPreview').replaceChildren();$('partsCount').textContent='';
+  if(info.cuts.length)fillParts(info.cuts);else $('partsRows').value='00:00 第 1 集\n';
+ }catch(e){if(ticket===partTicket)$('partsError').textContent=e.message}
+}
+$('partsClose').onclick=()=>$('partsDialog').close();
+$('partsDialog').onclose=()=>{partTicket++;partDraft=null};
+$('partsRows').oninput=previewParts;
+$('partsEven').onclick=()=>{
+ const step=Math.round(Number($('partMinutes').value)*60000),total=partDraft.durationMs;
+ if(!step||step<6000||step>18000000||!Number.isFinite(step)||Math.ceil(total/step)>200||step>=total){
+  $('partsError').textContent='每集需填 0.1–300 分钟，分集后需有 2–200 集。';return;
+ }
+ const list=[];for(let at=0;total-at>=1000;at+=step)list.push({startMs:at});
+ fillParts(list);
+};
+$('partsAuto').onclick=()=>task($('partsAuto'),async()=>{
+ const ticket=partTicket,original=$('partsRows').value;$('partsError').textContent='正在读取内嵌章节…';
+ try{
+  const info=await api('parts/chapters',{id:partDraft.id});
+  if(ticket!==partTicket)return;
+  if(original!==$('partsRows').value)throw Error('已保留你刚刚修改的内容。');
+  if(!info.cuts||!info.cuts.length)throw Error('没有找到章节，可按时长生成。');
+  if(info.cuts[0].startMs>0)info.cuts.unshift({startMs:0,title:'开场'});
+  fillParts(info.cuts);
+ }catch(e){if(ticket===partTicket)$('partsError').textContent=e.message+' 也可以手动设置分集点。'}
+});
+async function saveParts(restore){
+ if(!partDraft)return;
+ const cuts=restore?[]:previewParts();if(!cuts)return;
+ if(restore&&!confirm('恢复为完整影片？分集卡片会被收起，原始视频不会改变。'))return;
+ const {id,layoutId,durationMs}=partDraft;
+ const buttons=['partsClose','partsRestore','partsSave','partsAuto','partsEven','partsRows','partMinutes'].map($);
+ const disabled=buttons.map(b=>b.disabled);
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  const result=await api('parts/save',{id,layoutId,durationMs,cuts,restore});
+  $('partsDialog').close();await load();
+  toast(result.progressWarning?'已保存分集，部分进度迁移失败，请检查电视空间。':restore?'已恢复整片':'已分为 '+result.count+' 集，原始文件保持不变。');
+ }catch(e){$('partsError').textContent=e.message}
+ finally{buttons.forEach((b,i)=>b.disabled=disabled[i])}
+}
+$('partsDialog').oncancel=e=>{if($('partsClose').disabled)e.preventDefault()};
+$('partsSave').onclick=()=>saveParts(false);$('partsRestore').onclick=()=>saveParts(true);
+let childDirty=false,finishBusy=false;
+for(const k of childKeys)$(k).onchange=()=>childDirty=true;
+$('childSave').onclick=()=>task($('childSave'),async()=>{
+ const body={};for(const k of childKeys)body[k]=$(k).checked;
+ await api('children/settings',body);childDirty=false;
+ if(body.fixedNumbers)$('showNumbers').checked=true;
+ await load();toast('孩子的电视体验已保存');
+});
+function showFinish(){
+ const btn=$('finishEpisode'),pending=!!live.parentFinish;
+ btn.disabled=finishBusy||!live.finishRequestId;
+ btn.textContent=live.forcedFinal?'已指定最后一集':pending?'取消本集后休息':'看完这集就休息';
+ btn.className=pending?'secondary':'';
+ $('finishHint').textContent=live.plannedFinal?'今晚片单的最后一集，播完或退出后今天不再开播。可在片单中撤销指定。':live.forcedFinal?'这是额外授权的一集，看完或提前退出后开始休息。':pending?'已约定看完本集后休息。提前退出也会开始休息。':live.finishingEpisode?'本集已是最后一集，将按时间规则休息。':live.finishRequestId?'只影响当前这一集。电视会提醒孩子，播完或提前退出后休息 '+(live.rest||10)+' 分钟。':live.nextWatchLabel?'下次可看 · '+live.nextWatchLabel:'播放有明确时长的节目后可用。';
+}
+$('finishEpisode').onclick=async()=>{
+ if(finishBusy||!live.finishRequestId)return;
+ const enabled=!live.parentFinish,requestId=live.finishRequestId;
+ finishBusy=true;showFinish();
+ try{
+  await api('playback/finish',{requestId,enabled});
+  toast(enabled?'已约定看完本集后休息':'已撤销本次安排，时间规则仍有效');
+ }catch(e){toast(e.message)}
+ finally{finishBusy=false;try{await load()}catch(e){statusOffline()}}
+};
 function renderTopStatus(){
+ $('bearStatus').textContent=live.speakCovers||live.bearGreeting?(live.bearStatus||'等待点读'):'';
+ if(!childDirty)for(const k of childKeys)$(k).checked=!!live[k];
+ showFinish();
+ renderFamilyConsole();
  const current=live.currentPlayback;
  $('status').textContent=live.finishingEpisode?'正在看最后一集，播完后休息':live.reason||'可以观看';
  const labels={playing:'正在播放',paused:'已暂停',buffering:'正在缓冲'};
@@ -236,10 +899,24 @@ function renderTopStatus(){
  $('statusQuota').textContent=live.clockReady===false?'今日额度待校时确认':'今日剩余额度 '+duration(Math.max(0,Number(live.remainingSeconds)||0));
 }
 function statusOffline(){
+ $('finishEpisode').disabled=true;clearFrame();
  $('connection').textContent='连接中断或会话过期，请检查电视和 Wi-Fi。';
  $('status').textContent='电视连接中断';$('statusProgram').textContent='暂时无法获取播放状态';$('statusEpisode').hidden=true;$('statusQuota').textContent='剩余时间待重新连接后更新';
 }
-async function load(force=false){if(refreshing)return;refreshing=true;try{const received=await api('state',{catalogRevision:(live&&live.catalogRevision!=null?live.catalogRevision:-1),statusOnly:macImporting});live={...(live||{}),...received};authenticated=true;$('dashboard').hidden=false;$('functionDock').hidden=false;$('loginCard').hidden=true;$('connection').textContent='';renderTopStatus();applyTheme(live.display);$('remaining').textContent=duration(live.remainingSeconds);$('usage').textContent='今日已计时 '+Math.ceil((live.usedMs||0)/60000)+' / '+(live.daily||30)+' 分钟'+(live.clockReady!==false&&live.restRemainingSeconds?' · 还需休息 '+duration(live.restRemainingSeconds):'');$('usageBar').style.width=Math.min(100,(live.usedMs||0)/((live.daily||30)*60000)*100)+'%';$('lock').textContent=live.locked?'恢复孩子观看':'暂停孩子观看';$('lock').className=live.locked?'secondary':'danger';if(!filled||force){for(const key of ['daily','single','rest','start','end'])if(live[key]!==undefined)$(key).value=live[key];if(live.macLibrary&&live.macLibrary.address)$('macAddress').value=live.macLibrary.address;$('macFolder').value=(live.macLibrary||{}).folder||'';filled=true}const mac=live.macLibrary||{};$('macStatus').textContent=mac.connected?'服务器已配置：'+mac.label+' · '+mac.address+'；点击选片检查连接。':'服务器尚未配置；本机 / U 盘片库可直接使用，无需连接电脑。';$('macRootInfo').textContent=mac.rootPath?'服务器 已共享：'+mac.rootPath+(mac.folder?' · 选片范围：'+mac.folder:' · 选片范围：全部'):'连接后可查看服务器 已共享的根目录。';if(!comfortDirty){$('voicePreset').value=live.voice||'gentle';$('episodePreviews').checked=live.episodePreviews!==false;}$('autoplay').checked=live.autoplay!==false;$('autoStart').checked=live.autoStart!==false;$('networkRecovery').checked=live.networkRecovery!==false;$('onlineMetadata').checked=!!live.onlineMetadata;if(!familyDirty){for(const key of ['showNumbers','volumeLeveling','exitPasswordRequired'])$(key).checked=!!live[key];}$('volumeLevelingStatus').textContent=(live.volumeLeveling?'已开启 · 下次播放使用均衡':'设置已关闭')+'；'+(live.volumeLevelingStatus||'等待播放');const key=(live.catalogRevision===undefined?JSON.stringify([live.items||[],live.series||[]]):String(live.catalogRevision))+':numbers='+!!live.showNumbers;if(key!==libraryKey){libraryKey=key;renderLibrary(live.items||[]);if($('macDialog').open)updateMacSelection()}if(mac.connected&&!catalogAttempted&&!catalogBusy)refreshCatalog().catch(e=>{$('statsStatus').textContent=e.message})}finally{refreshing=false}}
+// Wait for a poll already in flight, then fetch the result of any intervening writes.
+function load(force=false){
+ if(refreshing){
+  queuedForce=queuedForce||force;
+  if(!queuedRefresh){
+   const again=()=>{const full=queuedForce;queuedForce=false;queuedRefresh=null;return load(full)};
+   queuedRefresh=refreshing.then(again,again);
+  }
+  return queuedRefresh;
+ }
+ refreshing=fetchState(force).finally(()=>{refreshing=null});
+ return refreshing;
+}
+async function fetchState(force){const received=await api('state',{catalogRevision:(live&&live.catalogRevision!=null?live.catalogRevision:-1),statusOnly:macImporting});live={...(live||{}),...received};authenticated=true;$('dashboard').hidden=false;$('functionDock').hidden=false;$('loginCard').hidden=true;document.body.classList.remove('signingIn');$('connection').textContent='';renderTopStatus();applyTheme(live.display);$('remaining').textContent=duration(live.remainingSeconds);$('usage').textContent='今日已计时 '+Math.ceil((live.usedMs||0)/60000)+' / '+(live.daily||30)+' 分钟'+(live.clockReady!==false&&live.restRemainingSeconds?' · 还需休息 '+duration(live.restRemainingSeconds):'');$('usageBar').style.width=Math.min(100,(live.usedMs||0)/((live.daily||30)*60000)*100)+'%';$('lock').textContent=live.locked?'恢复孩子观看':'暂停孩子观看';$('lock').className=live.locked?'secondary':'danger';if(!filled||force){for(const key of ['daily','single','rest','start','end'])if(live[key]!==undefined)$(key).value=live[key];if(live.macLibrary&&live.macLibrary.address)$('macAddress').value=live.macLibrary.address;$('macFolder').value=(live.macLibrary||{}).folder||'';filled=true}const mac=live.macLibrary||{};$('macStatus').textContent=mac.connected?'服务器已配置：'+mac.label+' · '+mac.address+'；点击选片检查连接。':'服务器尚未配置；本机 / U 盘片库可直接使用，无需连接电脑。';$('macRootInfo').textContent=mac.rootPath?'服务器 已共享：'+mac.rootPath+(mac.folder?' · 选片范围：'+mac.folder:' · 选片范围：全部'):'连接后可查看服务器 已共享的根目录。';if(!comfortDirty){$('voicePreset').value=live.voice||'gentle';$('episodePreviews').checked=live.episodePreviews!==false;}$('autoplay').checked=live.autoplay!==false;$('autoStart').checked=live.autoStart!==false;$('networkRecovery').checked=live.networkRecovery!==false;renderProgrammeSettings();if(!familyDirty){for(const key of ['showNumbers','volumeLeveling','exitPasswordRequired'])$(key).checked=!!live[key];}$('volumeLevelingStatus').textContent=(live.volumeLeveling?'已开启 · 下次播放使用均衡':'设置已关闭')+'；'+(live.volumeLevelingStatus||'等待播放');const key=(live.catalogRevision===undefined?JSON.stringify([live.items||[],live.series||[]]):String(live.catalogRevision))+':numbers='+!!live.showNumbers+':fixed='+!!live.fixedNumbers+':expanded='+!!live.expandedMetadata;if(key!==libraryKey){libraryKey=key;renderLibrary(live.items||[]);if($('macDialog').open)updateMacSelection()}if(mac.connected&&!catalogAttempted&&!catalogBusy)refreshCatalog().catch(e=>{$('statsStatus').textContent=e.message})}
 function mediaTime(ms){if(!(ms>0))return '时长未知';const seconds=Math.round(ms/1000),h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),sec=seconds%60;return ((h?h+' 小时 ':'')+(m?m+' 分 ':'')+(sec?sec+' 秒':'')).trim()||'不足 1 秒'}
 function mediaStats(entries){return {count:entries.length,durationMs:entries.reduce((sum,e)=>sum+(e.durationMs>0?e.durationMs:0),0),unknownDurationCount:entries.filter(e=>!(e.durationMs>0)).length}}
 function totalTime(stats){const unknown=stats.unknownDurationCount||0;if(unknown)return (stats.durationMs>0?'已知 '+mediaTime(stats.durationMs)+'，':'')+unknown+' 集时长未知';return '总时长 '+mediaTime(stats.durationMs)}
@@ -251,27 +928,116 @@ function pageItems(entries,container,key,redraw,size=60){
  for(const [text,step] of [['上一页',-1],['下一页',1]]){const b=document.createElement('button');b.className='secondary';b.textContent=text;b.disabled=page+step<0||page+step>=pages;b.onclick=()=>{pageIndexes.set(key,page+step);redraw();container.scrollTop=0};bar.append(b)}bar.append(label);container.append(bar)}
  return entries.slice(page*size,(page+1)*size);
 }
+let pendingCover=null;
+function openCover(group,src){
+ pendingCover={key:group.key,revision:live.catalogRevision,seq:0,data:''};
+ $('coverName').textContent=group.title;$('coverFile').value='';$('coverError').textContent='';$('coverSave').disabled=true;
+ $('coverPreview').hidden=!src;if(src)$('coverPreview').src=src;
+ $('coverDialog').showModal();
+}
+function imageFile(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader(),image=new Image(),fail=()=>reject(Error('无法读取这张图片，请用 JPG 或 PNG'));
+  reader.onerror=image.onerror=fail;image.onload=()=>resolve(image);
+  reader.onload=()=>{image.src=reader.result};reader.readAsDataURL(file)
+ });
+}
+async function preparePoster(file){
+ if(!file||!['image/jpeg','image/png'].includes(file.type))throw Error('请选择 JPG 或 PNG 图片');
+ if(file.size>12*1024*1024)throw Error('图片超过 12 MB，请选一张小一点的');
+ const image=await imageFile(file);
+ if(Math.min(image.naturalWidth,image.naturalHeight)<64)throw Error('图片太小，请选一张更清晰的');
+ const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+ const size=Math.max(8,Math.min(80,Math.floor(Math.min(image.naturalWidth/16,image.naturalHeight/9))));
+ for(const n of [size,Math.min(60,size),Math.min(40,size)]){
+  canvas.width=n*16;canvas.height=n*9;
+  const factor=Math.max(canvas.width/image.naturalWidth,canvas.height/image.naturalHeight);
+  const w=image.naturalWidth*factor,h=image.naturalHeight*factor;
+  context.fillStyle='#214c4d';context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+  for(const quality of [.9,.76]){
+   const data=canvas.toDataURL('image/jpeg',quality);
+   if(data.startsWith('data:image/jpeg;base64,')&&data.length<=512023)return data;
+  }
+ }
+ throw Error('图片过大，请换一张重试');
+}
+$('coverFile').onchange=async()=>{
+ const session=pendingCover;if(!session)return;
+ const seq=++session.seq;session.data='';$('coverSave').disabled=true;
+ $('coverError').textContent='';$('coverPreview').hidden=true;
+ const file=$('coverFile').files[0];if(!file)return;
+ try{
+  const src=await preparePoster(file);
+  if(session!==pendingCover||seq!==session.seq)return;
+  session.data=src.split(',')[1];$('coverPreview').src=src;$('coverPreview').hidden=false;$('coverSave').disabled=false;
+ }catch(e){if(session===pendingCover&&seq===session.seq)$('coverError').textContent=e.message}
+};
+$('coverCancel').onclick=()=>$('coverDialog').close();
+$('coverDialog').onclose=()=>{pendingCover=null;$('coverFile').value='';$('coverPreview').removeAttribute('src')};
+$('coverSave').onclick=async()=>{
+ const session=pendingCover;if(!session||!session.data||session.saving)return;
+ session.saving=true;$('coverSave').disabled=$('coverFile').disabled=$('coverCancel').disabled=true;
+ try{
+  await api('series/cover',{key:session.key,revision:session.revision,action:'set',data:session.data});
+  $('coverDialog').close();await load();toast('封面已保存到电视');
+ }catch(e){if(session===pendingCover)$('coverError').textContent=e.message;else toast(e.message)}
+ finally{session.saving=false;$('coverFile').disabled=$('coverCancel').disabled=false;if(session===pendingCover)$('coverSave').disabled=false}
+};
+$('coverDialog').oncancel=e=>{if(pendingCover&&pendingCover.saving)e.preventDefault()};
+function coverControls(group,actions,poster,info){
+ const choose=document.createElement('button');choose.className='secondary';choose.textContent='更换封面';
+ choose.onclick=()=>openCover(group,poster.getAttribute('src'));actions.append(choose);
+ if(!group.curated)return;
+ const secure=/^https:\/\/(?:www\.youtube\.com|www\.cbeebies\.com|www\.yakkadee\.com|steveandmaggie\.com|www\.blocksuniverse\.tv|www\.wowenglish\.com)\//.test(group.artUrl||'');
+ const credit=document.createElement(secure?'a':'span');credit.className='artLink';
+ credit.textContent='封面来自 '+(group.artSource||'家长上传')+(secure?' ↗':'');
+ if(secure){credit.href=group.artUrl;credit.target='_blank';credit.rel='noopener noreferrer'}
+ info.append(credit);
+ const restore=document.createElement('button');restore.className='secondary';restore.textContent='恢复原封面';
+ restore.onclick=()=>task(restore,async()=>{
+  if(!confirm('恢复《'+group.title+'》的原封面？配套简介也会还原。手动编辑的资料和观看记录会保留。'))return;
+  await api('series/cover',{action:'restore',key:group.key,revision:live.catalogRevision});
+  await load();toast('已恢复原封面');
+ });actions.append(restore)
+}
 function renderLibrary(items){
- $('programSummary').textContent=(live.series||[]).length+' 部动画 · '+items.length+' 集已选';
- const opened=new Set([...$('library').querySelectorAll('details[open]')].map(d=>d.dataset.key));$('library').replaceChildren();
+ $('programSummary').textContent=(live.series||[]).length+' 部动画 · '+(items.length-(live.foldedCount||0))+' 集已选'+(live.foldedCount?' · 已折叠 '+live.foldedCount+' 个旧地址':'');
+ const linked=new Set(items.filter(e=>e.foldedInto).map(e=>e.foldedInto));
+ const opened=new Set(Array.from($('library').querySelectorAll('details[open]'),d=>d.dataset.key));$('library').replaceChildren();
  if(!items.length){const p=document.createElement('div');p.className='empty';p.textContent='书架还空着，选几集喜欢的动画片吧。';$('library').append(p);return}
  for(const group of pageItems(live.series||[],$('library'),'library',()=>renderLibrary(items),30)){const box=document.createElement('div');box.className='seriesBox';const row=document.createElement('div');row.className='row';
   const poster=document.createElement('img');poster.className='seriesCover';poster.alt=group.title;if(group.poster)poster.src='/api/poster/'+group.key+'?v='+encodeURIComponent(libraryKey);else{poster.hidden=true;}const placeholder=document.createElement('div');placeholder.className='seriesCover posterPlaceholder';placeholder.setAttribute('aria-hidden','true');placeholder.innerHTML='<svg class="drawnIcon" viewBox="0 0 32 32"><use href="#icon-library"/></svg>';placeholder.hidden=!!group.poster;poster.onerror=()=>{poster.hidden=true;placeholder.hidden=false};
   const info=document.createElement('div');info.className='seriesText';const name=document.createElement('h3');name.textContent=group.title;const caption=document.createElement('p');caption.textContent=seriesStats(group);info.append(name,caption);
   if(group.summary){const summary=document.createElement('p');summary.textContent=group.summary;info.append(summary)}
-  if(group.sourceUrl&&/^https:\/\/(www\.)?tvmaze\.com\//.test(group.sourceUrl)){const a=document.createElement('a');a.href=group.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='资料来源：TVmaze（CC BY-SA）';info.append(a)}
-  const actions=document.createElement('div');actions.className='row wrap';const edit=document.createElement('button');edit.className='secondary';edit.textContent='编辑名称 / 简介';edit.onclick=()=>{$('seriesKey').value=group.key;$('seriesTitle').value=group.title;$('seriesSummary').value=group.summary||'';$('seriesDialog').showModal()};actions.append(edit);
-  if(group.mac){const scrape=document.createElement('button');scrape.className='secondary';scrape.textContent='刷新资料和封面';scrape.onclick=()=>task(scrape,async()=>{toast('正在匹配资料并提取封面…');await api('series/enrich',{key:group.key});await load();toast('系列资料已更新')});actions.append(scrape)}info.append(actions);const cover=document.createElement("div");cover.className="numberedCover";cover.append(poster,placeholder);if(live.showNumbers){const badge=document.createElement("span");badge.className="storyNumber";badge.textContent=(live.series||[]).indexOf(group)+1;badge.setAttribute("aria-label","电视第 "+badge.textContent+" 个");cover.append(badge)}row.append(cover,info);box.append(row);
+  programmeInfo(group,info);
+  const actions=document.createElement('div');actions.className='row wrap';const edit=document.createElement('button');edit.className='secondary';edit.textContent='编辑名称 / 简介';edit.onclick=()=>{$('seriesKey').value=group.key;$('seriesTitle').value=group.title;$('seriesSummary').value=group.summary||'';$('numberEditor').hidden=!live.fixedNumbers;$('seriesNumber').disabled=!live.fixedNumbers;$('seriesNumber').value=group.storyNumber||'';$('seriesError').textContent='';$('seriesDialog').showModal()};actions.append(edit);
+  coverControls(group,actions,poster,info);
+  if(group.curated||group.wide){box.classList.add('withCover');if(live.showNumbers)name.classList.add('hasBadge')}
+  programmeActions(group,actions);
+  if(group.mac&&!group.curated&&!live.expandedMetadata&&!group.matchStatus){const scrape=document.createElement('button');scrape.className='secondary';scrape.textContent='刷新资料和封面';scrape.onclick=()=>task(scrape,async()=>{toast('正在匹配资料并提取封面…');await api('series/enrich',{key:group.key});await load();toast('系列资料已更新')});actions.append(scrape)}info.append(actions);const cover=document.createElement("div");cover.className=(group.curated||group.wide)?"numberedCover wide":"numberedCover";cover.append(poster,placeholder);if(live.showNumbers){const badge=document.createElement("span");badge.className="storyNumber";badge.textContent=(live.fixedNumbers&&group.storyNumber)||(live.series||[]).indexOf(group)+1;badge.setAttribute("aria-label","电视第 "+badge.textContent+" 个");cover.append(badge)}row.append(cover,info);box.append(row);
   const details=document.createElement('details');details.dataset.key=group.key;details.open=opened.has(group.key);const summary=document.createElement('summary');summary.textContent='查看和管理 '+group.count+' 集';details.append(summary);
   const seasons=group.seasons||[{number:group.season,episodes:group.episodes,...mediaStats(group.episodes)}];
   const drawSeasons=()=>{while(details.children.length>1)details.lastChild.remove();if(!details.open)return;
    for(const season of pageItems(seasons,details,'seasons:'+group.key,drawSeasons,30)){const seasonBox=document.createElement('details');seasonBox.className='seasonGroup';seasonBox.dataset.key=group.key+':'+season.number;seasonBox.open=opened.has(seasonBox.dataset.key);const seasonTitle=document.createElement('summary');seasonTitle.textContent='第 '+season.number+' 季 · '+season.count+' 集 · '+totalTime(season);seasonBox.append(seasonTitle);
-    const drawEpisodes=()=>{while(seasonBox.children.length>1)seasonBox.lastChild.remove();if(!seasonBox.open)return;for(const episode of pageItems(season.episodes,seasonBox,'episodes:'+seasonBox.dataset.key,drawEpisodes)){const r=document.createElement('div');r.className='item';const label=document.createElement('div');label.className='grow';const name=document.createElement('strong');name.textContent=(live.showNumbers?'〔'+(season.episodes.indexOf(episode)+1)+'〕 ':'')+episode.title;const length=document.createElement('small');length.textContent=mediaTime(episode.durationMs);label.append(name,length);const remove=document.createElement('button');remove.className='secondary';remove.textContent='移出片单';remove.onclick=()=>task(remove,async()=>{if(!confirm('将“'+episode.title+'”移出孩子的片单？视频文件会保留。'))return;await api('remove',{id:episode.id});await load()});r.append(label,remove);seasonBox.append(r)}};
-    seasonBox.ontoggle=drawEpisodes;drawEpisodes();details.append(seasonBox)}
-  };details.ontoggle=drawSeasons;drawSeasons();box.append(details);for(const target of [poster,placeholder,name]){target.tabIndex=0;target.setAttribute('role','button');target.setAttribute('aria-label','查看 '+group.title+' 各季');target.onclick=()=>{details.open=!details.open;if(details.open)details.scrollIntoView({block:'nearest'})};target.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target.click()}}}$('library').append(box)
+    const drawEpisodes=()=>{while(seasonBox.children.length>1)seasonBox.lastChild.remove();if(!seasonBox.open)return;for(const episode of pageItems(season.episodes,seasonBox,'episodes:'+seasonBox.dataset.key,drawEpisodes)){const r=document.createElement('div');r.className='item';const label=document.createElement('div');label.className='grow';const name=document.createElement('strong');name.textContent=(live.showNumbers?'〔'+((live.fixedNumbers&&episode.storyNumber)||season.episodes.indexOf(episode)+1)+'〕 ':'')+episode.title;const length=document.createElement('small');length.textContent=mediaTime(episode.durationMs);label.append(name,length);const remove=document.createElement('button');remove.className='secondary';remove.textContent=episode.collectionId?'移出合集':'移出片单';
+     remove.onclick=()=>task(remove,async()=>{if(!confirm('将“'+(episode.originalTitle||episode.title)+'”'+(episode.collectionId?'的全部分集':'')+'移出孩子的片单？视频文件会保留。'))return;await api('remove',{id:episode.id});await load()});
+     const extra=document.createElement('div');extra.className='partActions';r.classList.add('hasParts');
+     if(episode.collectionId)length.textContent+=' · '+episode.originalTitle+' · '+partTime(episode.clipStartMs)+' 起';
+     const split=document.createElement('button');split.className='secondary';split.textContent=episode.collectionId?'调整分集':'拆分合集';split.onclick=()=>openParts(episode.id);
+     if(linked.has(episode.id)){
+      length.textContent+=' · 已折叠一个旧地址';
+      const review=document.createElement('button');review.className='secondary';review.textContent='查看折叠';review.onclick=auditPage;extra.append(review);
+     }else extra.append(split,remove);
+     r.append(label,extra);seasonBox.append(r)}};
+    // Restoring an open <details> also queues a toggle event. Keep focus and the original buttons intact.
+    seasonBox.ontoggle=()=>{if(!seasonBox.open||seasonBox.children.length===1)drawEpisodes()};drawEpisodes();details.append(seasonBox)}
+  };details.ontoggle=()=>{if(!details.open||details.children.length===1)drawSeasons()};drawSeasons();box.append(details);for(const target of [poster,placeholder,name]){target.tabIndex=0;target.setAttribute('role','button');target.setAttribute('aria-label','查看 '+group.title+' 各季');target.onclick=()=>{details.open=!details.open;if(details.open)details.scrollIntoView({block:'nearest'})};target.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target.click()}}}$('library').append(box)
  }
 }
-$('seriesForm').onsubmit=e=>{e.preventDefault();task(e.submitter||$('seriesForm').querySelector('button'),async()=>{await api('series/edit',{key:$('seriesKey').value,title:$('seriesTitle').value,summary:$('seriesSummary').value});$('seriesDialog').close();await load();toast('系列资料已保存')})};$('seriesCancel').onclick=()=>$('seriesDialog').close();
+$('seriesForm').onsubmit=e=>{e.preventDefault();task(e.submitter||$('seriesForm').querySelector('button'),async()=>{const body={key:$('seriesKey').value,title:$('seriesTitle').value,summary:$('seriesSummary').value};
+ if(!$('seriesNumber').disabled)body.storyNumber=Number($('seriesNumber').value);
+ try{await api('series/edit',body)}catch(err){$('seriesError').textContent=err.message;return}$('seriesDialog').close();await load();toast('系列资料已保存')})};$('seriesCancel').onclick=()=>$('seriesDialog').close();
 let networkBusy=false;
 async function loadNetwork(){if(networkBusy||!authenticated)return;networkBusy=true;try{const value=await api('network');$('networkStatus').textContent=value.message||'等待电视更新网络状态';$('networkEvents').replaceChildren();for(const event of [...(value.events||[])].reverse()){const row=document.createElement('p');row.className='small';row.textContent=stamp(event.time)+' · 启动后 '+Math.floor((event.uptimeMs||0)/1000)+' 秒 · '+event.detail;$('networkEvents').append(row)}}finally{networkBusy=false}}
 $('networkRecovery').onchange=()=>task($('networkRecovery'),async()=>{await api('network/settings',{enabled:$('networkRecovery').checked});await load();await loadNetwork();toast('网络自恢复设置已保存')});
@@ -282,8 +1048,146 @@ $('autoplay').onchange=()=>task($('autoplay'),async()=>{await api('playback/sett
 $('ruleForm').onsubmit=e=>{e.preventDefault();task(e.submitter||$('ruleForm').querySelector('button'),async()=>{const body={};for(const k of ['daily','single','rest'])body[k]=Number($(k).value);for(const k of ['start','end'])body[k]=$(k).value;await api('rules',body);await load(true);toast('时间规则已保存')})};
 $('addForm').onsubmit=e=>{e.preventDefault();task(e.submitter||$('addForm').querySelector('button'),async()=>{await api('add',{title:$('title').value,uri:$('uri').value});$('addForm').reset();await load();toast('已加入孩子的片单')})};
 $('lock').onclick=()=>task($('lock'),async()=>{await api('lock',{locked:!live.locked});await load();toast(live.locked?'已暂停观看':'已恢复，仍遵守观看规则')});
-$('onlineMetadata').onchange=()=>task($('onlineMetadata'),async()=>{try{await api('metadata/settings',{enabled:$('onlineMetadata').checked});toast('资料查询设置已保存')}catch(e){$('onlineMetadata').checked=!!live.onlineMetadata;throw e}await load()});
-$('logout').onclick=()=>task($('logout'),async()=>{await api('logout');authenticated=false;$('dashboard').hidden=true;$('functionDock').hidden=true;$('loginCard').hidden=false;await init()});
+let savingProgramme=false,programmeTarget=null,programmeTicket='',programmeLookup=0;
+function renderProgrammeSettings(){
+ if(!savingProgramme){
+  $('onlineMetadata').checked=!!live.onlineMetadata;
+  $('expandedMetadata').checked=!!live.expandedMetadata;
+ }
+ $('tryProgramme').hidden=!live.expandedMetadata;
+ $('programmeStatus').textContent=live.expandedMetadata?(live.metadataNotice||((live.macLibrary||{}).connected?'已开启 · 新系列加入片单后自动匹配':'请先连接电脑片库，连接后自动匹配')):'';
+ if(!live.expandedMetadata&&$('programmeDialog').open)$('programmeDialog').close()
+}
+async function saveProgrammeSettings(changed){
+ if(savingProgramme)return;
+ savingProgramme=true;
+ const basic=$('onlineMetadata'),extra=$('expandedMetadata');
+ if(changed===extra&&extra.checked)basic.checked=true;
+ if(changed===basic&&!basic.checked)extra.checked=false;
+ basic.disabled=extra.disabled=true;
+ const enabled=basic.checked,expanded=extra.checked;
+ try{
+  await api('metadata/settings',{enabled,expanded});
+  live.onlineMetadata=enabled;live.expandedMetadata=expanded;
+  await load(true);
+  toast(expanded?'新动画将自动匹配，现有系列保持原样':enabled?'仅使用 TVmaze 基础查询':'已停止联网查询，保留已下载的资料')
+ }catch(e){toast(e.message||'设置未保存，请稍后重试')}
+ finally{savingProgramme=false;basic.disabled=extra.disabled=false;renderProgrammeSettings()}
+}
+for(const el of [$('onlineMetadata'),$('expandedMetadata')])el.onchange=()=>saveProgrammeSettings(el);
+function programmeCredit(container,text,url){
+ const safe=/^https:\/\/(?:www\.(?:bluey\.tv|peppapig\.com|pawpatrol\.com|cbeebies\.com|blocksuniverse\.tv|tvmaze\.com|pbs\.org|shaunthesheep\.com|octonauts\.com|nick\.com)|iview\.abc\.net\.au|animotion\.media|animaccord\.com|steveandmaggie\.com|zh\.wikipedia\.org|tvmaze\.com|creativecommons\.org)\//.test(url||'')&&!document.body.classList.contains('tvAdmin');
+ const el=document.createElement(safe?'a':'span');el.className='programmeCredit';
+ el.textContent=text+(safe?' ↗':'');
+ if(safe){el.href=url;el.target='_blank';el.rel='noopener noreferrer'}
+ container.append(el)
+}
+function programmeSources(group,info){
+ if(!group.manual&&group.sourceUrl){
+  programmeCredit(info,'简介来自 '+(group.source||'TVmaze · CC BY-SA'),group.sourceUrl);
+  if((group.sourceUrl||'').startsWith('https://zh.wikipedia.org/'))programmeCredit(info,'原文有删节 · CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')
+ }
+ if(!group.curated&&group.artSource)programmeCredit(info,'封面来自 '+group.artSource+(group.artSource.startsWith('TVmaze')?' · 图片权利归原作者':''),group.artUrl)
+}
+function programmeInfo(group,info){
+ if(group.matchStatus){
+  const status=document.createElement('div');status.className='programmeNote';
+  const labels={matched:'已匹配',partial:'找到部分资料',none:'未找到可靠匹配',review:'待核对片名或年份',temporary:'联网暂不可用'};
+  status.textContent=(labels[group.matchStatus]||'已查询')+(group.lookupUnavailable&&live.expandedMetadata?' · 等待重试':'');
+  info.append(status)
+ }
+ programmeSources(group,info)
+}
+function programmeActions(group,actions){
+ if(group.curated)return;
+ if(live.expandedMetadata){
+  const search=document.createElement('button');search.className='secondary';search.textContent=group.matchStatus?'重新匹配':'匹配中文资料';
+  search.onclick=()=>showProgramme(group);actions.append(search)
+ }
+ if(!group.matchStatus)return;
+ const undo=document.createElement('button');undo.className='secondary';undo.textContent='还原自动资料';
+ undo.onclick=()=>task(undo,async()=>{
+  if(!confirm('还原《'+group.title+'》的封面和资料？手动编辑、片单和观看记录都会保留。'))return;
+  await api('metadata/restore',{key:group.key,revision:live.catalogRevision});
+  await load(true);toast('已还原，此系列将不再自动匹配')
+ });actions.append(undo)
+}
+function clearProgramme(){
+ programmeLookup++;programmeTicket='';
+ $('programmeMessage').textContent='';$('programmeYears').replaceChildren();
+ $('programmeApply').hidden=true;$('programmeApply').disabled=false;
+ $('programmeResult').hidden=true;$('programmeImage').removeAttribute('src');
+ $('programmeSearch').disabled=false;$('programmeSearch').textContent='查找';
+ $('programmeCredits').replaceChildren();$('programmeIntro').textContent='';$('programmeName').textContent=''
+}
+function offerYears(years){
+ if(!Array.isArray(years))return;
+ for(const y of years){
+  if(!/^(19|20)\d{2}$/.test(y))continue;
+  const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent=y+' 年版';
+  choose.onclick=()=>{$('programmeTitle').value=$('programmeTitle').value.replace(/\s*[(（](?:19|20)\d\d[)）]\s*$/,'').trim()+' ('+y+')';queryProgramme()};
+  $('programmeYears').append(choose)
+ }
+}
+function showProgramme(group){
+ clearProgramme();programmeTarget=group;
+ $('programmeHeading').textContent=group?'匹配动画资料':'试查动画片名';
+ $('programmeTitle').value=group?group.title:'';
+ $('programmeHelp').textContent=group?(group.manual?'保留手动填写的名称和简介，只更新封面。':'先看效果，确认后再更新《'+group.title+'》。'):'只预览匹配效果，不会把动画加入片单或替换现有封面。';
+ $('programmeQueue').hidden=!(group&&group.mac&&!group.manual&&!group.matchStatus);
+ if(group&&group.years)offerYears(group.years);
+ $('programmeDialog').showModal();$('programmeDialog').scrollTop=0;$('programmeTitle').focus()
+}
+async function queryProgramme(){
+ const title=$('programmeTitle').value.trim();
+ if(!title){$('programmeMessage').textContent='请输入动画片名';return}
+ clearProgramme();
+ const id=programmeLookup,group=programmeTarget;
+ $('programmeQueue').hidden=true;
+ $('programmeSearch').disabled=true;$('programmeSearch').textContent='查找中';
+ $('programmeMessage').textContent='正在通过电脑片库查找封面和简介…';
+ try{
+  const r=await api('metadata/preview',{title,key:group?group.key:'',refresh:!!(group&&group.matchStatus)});
+  if(id!==programmeLookup||!$('programmeDialog').open)return;
+  const text={matched:'已找到封面和中文简介',partial:'只找到部分资料，可核对片名后再试',none:'未找到可靠匹配，试试原名或中文名',review:'请核对片名或补上首播年份',temporary:'资料来源暂时无法访问，请稍后重试'};
+  $('programmeMessage').textContent=r.years&&r.years.length?'有多个同名版本，选择首播年份再查一次':text[r.matchStatus]||'未找到节目';
+  offerYears(r.years);
+  if(!r.matched)return;
+  const image=$('programmeImage');image.hidden=!r.posterBase64;
+  if(r.posterBase64)image.src='data:image/'+(r.posterBase64.startsWith('iVBOR')?'png':'jpeg')+';base64,'+r.posterBase64;
+  $('programmeName').textContent=r.title||title;
+  $('programmeIntro').textContent=r.summary||'暂时没有可用的中文简介';
+  programmeSources(r,$('programmeCredits'));$('programmeResult').hidden=false;
+  programmeTicket=r.ticket||'';
+  $('programmeApply').hidden=!group||!programmeTicket||!!(group.manual&&!r.posterBase64);
+  $('programmeApply').textContent=group&&group.manual?'只应用封面':'应用这份资料'
+ }catch(e){if(id===programmeLookup)$('programmeMessage').textContent=e.message||'查询失败，请检查电脑片库连接'}
+ finally{if(id===programmeLookup){$('programmeSearch').disabled=false;$('programmeSearch').textContent='查找'}}
+}
+$('programmeQueue').onclick=async()=>{
+ if(!programmeTarget||!confirm('用《'+programmeTarget.title+'》原文件夹的片名自动匹配？系统会尝试补齐封面和简介，随时可还原。'))return;
+ const id=programmeLookup;
+ try{
+  await api('metadata/queue',{key:programmeTarget.key,revision:live.catalogRevision});
+  if(id===programmeLookup)$('programmeDialog').close();toast('已排队，电视空闲且电脑片库在线时自动补齐')
+ }catch(e){if(id===programmeLookup)$('programmeMessage').textContent=e.message||'暂时无法自动补齐'}
+};
+$('tryProgramme').onclick=()=>showProgramme(null);
+$('programmeForm').onsubmit=e=>{e.preventDefault();queryProgramme()};
+$('programmeTitle').oninput=clearProgramme;
+$('closeProgramme').onclick=()=>$('programmeDialog').close();
+$('programmeDialog').onclose=()=>{clearProgramme();programmeTarget=null;$('programmeTitle').value=''};
+$('programmeApply').onclick=async()=>{
+ if(!programmeTicket||!programmeTarget)return;
+ const id=programmeLookup;
+ $('programmeApply').disabled=true;
+ try{
+  await api('metadata/apply',{key:programmeTarget.key,ticket:programmeTicket});
+  if(id===programmeLookup)$('programmeDialog').close();
+  await load(true);toast('动画资料已更新，可在片单中还原')
+ }catch(e){if(id===programmeLookup){$('programmeMessage').textContent=e.message||'请重新查找';$('programmeApply').hidden=true;$('programmeDialog').scrollTop=0}}
+};
+$('logout').onclick=()=>task($('logout'),async()=>{await api('logout');authenticated=false;sessionClean();$('dashboard').hidden=true;$('functionDock').hidden=true;$('loginCard').hidden=false;document.body.classList.add('signingIn');await init()});
 let localPath='',localParent='',localOffset=0,localNext=null,localEntries=[],localSelected=new Set(),localBusy=false,localPoll=0;
 function localSelection(){document.querySelectorAll('#files input[type=checkbox]').forEach(box=>{box.checked=localSelected.has(box.value);box.disabled=localBusy});$('importFiles').disabled=localBusy||!localSelected.size;$('importFiles').textContent='加入片单（'+localSelected.size+' 个文件 / 文件夹）';for(const id of ['allFiles','clearFiles'])$(id).disabled=localBusy;$('cancelImport').hidden=!localBusy}
 async function browse(path='',offset=0){const j=await api('files',{path,offset});localPath=j.path||'';localParent=j.parent||'';localOffset=j.offset||0;localNext=j.nextOffset;localEntries=j.entries||[];$('files').replaceChildren();$('filePath').textContent=(localPath||'选择存储设备')+' · '+j.total+' 项';$('upFiles').disabled=!localPath;$('prevFiles').disabled=!localOffset;$('nextFiles').disabled=localNext==null;
@@ -375,7 +1279,17 @@ $('restVoicePreview').onclick=()=>task($('restVoicePreview'),async()=>{await api
 $('voicePreview').onclick=()=>task($('voicePreview'),async()=>{await api('voice/preview',{voice:$('voicePreset').value});toast('请听电视上的提示音')});
 $('historyRefresh').onclick=()=>task($('historyRefresh'),loadHistory);$('historyDate').onchange=()=>{historyLimit=30;loadHistory().catch(e=>toast(e.message))};$('historyAll').onclick=()=>{historyLimit=30;$('historyDate').value='';loadHistory().catch(e=>toast(e.message))};$('historyMore').onclick=()=>{historyLimit=Math.min(100,historyLimit+30);loadHistory().catch(e=>toast(e.message))};
 function csvCell(value){let s=String(value==null?'':value);if(/^[\s\uFEFF]*[=+@-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
-$('historyClear').onclick=()=>task($('historyClear'),async()=>{const password=prompt('清除观看日志和断点记录（不重置观看额度）。请先停止播放，再输入家长密码确认：');if(password===null)return;await api('history/clear',{password});await loadHistory();await load();toast('观看记录已清除，时间限制保持不变')});
+$('historyClear').onclick=()=>{$('clearError').textContent='';$('clearForm').reset();$('clearDialog').showModal()};
+$('clearCancel').onclick=()=>$('clearDialog').close();
+$('clearDialog').onclose=()=>$('clearForm').reset();
+$('clearForm').onsubmit=async e=>{
+ e.preventDefault();const btn=$('clearForm').querySelector('[type=submit]');btn.disabled=true;
+ try{
+  await api('history/clear',{password:$('clearPassword').value,scope:$('clearScope').value});
+  $('clearDialog').close();await loadHistory();await load();toast('已按所选范围清除，观看额度保持不变');
+ }catch(error){$('clearError').textContent=error.message}
+ finally{btn.disabled=false;$('clearPassword').value=''}
+};
 $('historyExport').onclick=()=>task($('historyExport'),async()=>{let all=[],offset=0;while(offset<1000){const j=await api('history',{...historyFilter(),offset,limit:100});all.push(...j.records);offset+=j.records.length;if(offset>=j.total||!j.records.length)break}const lines=[['系列','集名','开始时间（北京时间）','结束时间','实际观看秒数','结束原因','结束时间是否估计','事件明细']];for(const r of all)lines.push([r.series,r.title,stamp(r.startedAt),r.endedAt?stamp(r.endedAt):'',Math.floor(r.watchedMs/1000),logNames[r.endReason||r.status]||r.status,r.endEstimated?'是':'否',(r.events||[]).map(e=>stamp(e.at)+' '+(logNames[e.type]||e.type)+(e.detail?' '+e.detail:'')).join('；')]);const blob=new Blob(['\ufeff'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='酷酷影院-观看记录.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);toast('观看记录已导出')});
 
 let passkeysReady=false;
@@ -391,6 +1305,544 @@ $('passkeyAdd').onclick=()=>task($('passkeyAdd'),async()=>{try{const o=await pas
 $('passkeyRefresh').onclick=()=>task($('passkeyRefresh'),passkeyList);
 $('httpsHelp').onclick=()=>{if(!live.macLibrary||!live.macLibrary.address){toast('请先连接服务器片库');return}window.open(live.macLibrary.address+'/setup','_blank','noopener')};
 detectPasskeys();
-setInterval(()=>{if(authenticated&&!document.hidden){load().catch(statusOffline);loadHistory().catch(()=>{});if(!$('panel-settings').hidden)loadNetwork().catch(()=>{})}},4000);init();
+
+// Family console. Keep drafts independent of the live four-second status refresh.
+const familyModal=$('familySheet'),familyBody=$('familyBody'),familyApply=$('familyApply');
+let familyPage=0,familyTimer=null,familyPending=false,familyFrame='',fitDirty=false,quietDirty=false;
+function fNode(parent,tag,label,cls){
+ const v=document.createElement(tag);if(cls)v.className=cls;
+ if(label!=null)v.textContent=label;if(parent)parent.appendChild(v);return v;
+}
+function fInfo(text,bad=false){$('familyMessage').textContent=text;$('familyMessage').classList.toggle('warn',bad)}
+function fError(error){fInfo(error.message||'电视连接中断，请检查网络',true)}
+function fButton(parent,text,action,cls='secondary'){
+ const b=fNode(parent,'button',text,cls);b.type='button';
+ b.onclick=async()=>{if(familyPending)return;try{await action(b)}catch(e){fError(e)}};return b;
+}
+function fCheck(parent,label,value=false){
+ const line=fNode(parent,'label',null,'checkline'),c=fNode(line,'input');c.type='checkbox';c.checked=value;
+ fNode(line,'span',label);return c;
+}
+function fLine(parent,title,info){
+ const row=fNode(parent,'div',null,'familyLine'),copy=fNode(row,'div');
+ fNode(copy,'strong',title);if(info)fNode(copy,'small',info);
+ return fNode(row,'div',null,'familyBtns');
+}
+function familyOpen(title,verb=''){
+ clearTimeout(familyTimer);familyPage++;familyBody.textContent='';familyBody.scrollTop=0;
+ $('familyHeading').textContent=title;fInfo('');familyApply.textContent=verb;familyApply.hidden=!verb;
+ familyApply.disabled=false;familyApply.onclick=null;
+ if(!familyModal.open)familyModal.showModal();
+ return familyPage;
+}
+function fCommit(action){
+ const page=familyPage;
+ familyApply.onclick=async()=>{
+  if(familyPending)return;
+  familyPending=true;familyApply.disabled=true;
+  try{await action()}catch(e){if(page===familyPage)fError(e)}
+  finally{familyPending=false;if(page===familyPage)familyApply.disabled=false}
+ };
+}
+$('familyClose').onclick=()=>familyModal.close();
+familyModal.addEventListener('close',()=>{if(!familyModal.open){familyPage++;clearTimeout(familyTimer);familyBody.textContent=''}});
+function familiesIndex(){
+ const index=new Map();
+ for(const g of live.series||[])for(const e of g.episodes||[]){
+  const title=g.title===e.title?e.title:[g.title,e.title].filter(Boolean).join(' · ');
+  index.set(e.id,{title,ep:e,meta:'第 '+(e.season||1)+' 季 · '+mediaTime(e.durationMs)});
+ }
+ for(const e of live.items||[])if(index.has(e.id))index.get(e.id).source=e;
+ return index;
+}
+function familySearch(parent,index,render,filter=()=>true){
+ const panel=fNode(parent,'div',null,'familySearch'),label=fNode(panel,'label','搜索节目或系列');
+ const input=fNode(panel,'input');input.type='search';input.placeholder='输入片名、系列或集数';input.id='familySearchInput';label.htmlFor=input.id;
+ const results=fNode(panel,'div'),pagination=fNode(panel,'div',null,'familyBtns spaced');
+ let offset=0;
+ function draw(){
+  const q=input.value.trim().toLowerCase(),hits=[];
+  for(const [id,r] of index)if(filter(id,r)&&(!q||r.title.toLowerCase().includes(q)))hits.push([id,r]);
+  results.textContent='';pagination.textContent='';
+  if(!hits.length){fNode(results,'p','没有符合条件的节目。请检查搜索词或先添加片源。','familyNote');return}
+  offset=Math.min(offset,Math.floor((hits.length-1)/12)*12);
+  fNode(results,'p','共 '+hits.length+' 集 · 显示 '+(offset+1)+'–'+Math.min(offset+12,hits.length),'familyNote');
+  for(const [id,r] of hits.slice(offset,offset+12))render(fLine(results,r.title,r.meta),id,r);
+  function jump(n){offset+=n;draw();input.scrollIntoView({block:'nearest'})}
+  if(offset)fButton(pagination,'上一页',()=>jump(-12));
+  if(offset+12<hits.length)fButton(pagination,'下一页',()=>jump(12));
+ }
+ input.oninput=()=>{offset=0;draw()};draw();return draw;
+}
+async function familyLists(initial){
+ const page=familyOpen('家庭片单','保存片单');fInfo('正在读取…');
+ let draft;
+ try{draft=await api('lists')}catch(e){fError(e);return}
+ if(page!==familyPage)return;
+ const data=familiesIndex(),labels={tonight:'今晚片单',bedtime:'睡前故事',favorites:'我喜欢',later:'下次再看'};
+ const tabs=fNode(familyBody,'div',null,'shelfTools'),info=fNode(familyBody,'p','','familyNote');
+ const chosen=fNode(familyBody,'div'),search=fNode(familyBody,'div');
+ let key=initial,redraw;
+ function render(){
+  if(page!==familyPage)return;
+  tabs.textContent='';chosen.textContent='';
+  for(const k of Object.keys(labels)){
+   const b=fButton(tabs,labels[k],()=>{key=k;render();if(redraw)redraw()},key===k?'':'secondary');
+   b.setAttribute('aria-pressed',String(key===k));b.id='list-tab-'+k;
+  }
+  const ids=draft[key];
+  info.textContent=key==='tonight'?'仅今天有效，可跨系列排序。开启连播后按下列顺序播放，指定最后一集后，看完或退出当天不再开播。':
+   key==='bedtime'?'保存后可在“时间规则”设置睡前自动切换。':'与电视上的儿童首页同步，长按遥控器确认键也可添加。';
+  fNode(chosen,'h3',labels[key]+' · '+ids.length+' 集');
+  if(!ids.length)fNode(chosen,'p','在下方搜索并添加故事。','familyNote');
+  ids.forEach((id,i)=>{
+   const r=data.get(id),final=key==='tonight'&&draft.finalId===id;
+   const group=fLine(chosen,(i+1)+'  '+(r?r.title:'节目已变更，请刷新'),final?'指定最后一集':r&&r.meta);
+   function move(to){
+    ids.splice(i,1);ids.splice(to,0,id);
+    if(key==='tonight'&&draft.finalId&&draft.finalId!==ids[ids.length-1])draft.finalId='';
+    render();
+   }
+   if(i>0)fButton(group,'上移',()=>move(i-1));
+   if(i+1<ids.length)fButton(group,'下移',()=>move(i+1));
+   if(key==='tonight')fButton(group,final?'取消最后一集':'设为最后一集',()=>{
+    draft.finalId=final?'':id;if(!final){ids.splice(i,1);ids.push(id)}render();
+   },final?'':'secondary');
+   fButton(group,'移出',()=>{ids.splice(i,1);if(final)draft.finalId='';render();redraw()});
+  });
+  const durations=ids.map(id=>data.get(id)).filter(Boolean).map(r=>r.ep.durationMs);
+  fInfo('共 '+ids.length+' 集'+(ids.length?' · '+mediaTime(durations.reduce((a,b)=>a+(Number(b)||0),0))+(durations.some(d=>!d)?'（未计未知片长）':''):''));
+ }
+ render();
+ redraw=familySearch(search,data,(group,id)=>{
+  const btn=fButton(group,draft[key].includes(id)?'已添加':'添加',()=>{
+   if(draft[key].length>=120)throw Error('每份片单最多 120 集');
+   if(!draft[key].includes(id))draft[key].push(id);
+   if(key==='tonight'&&draft.finalId){
+    draft[key]=draft[key].filter(v=>v!==draft.finalId).concat(draft.finalId);
+   }
+   render();redraw();
+  });
+  btn.disabled=draft[key].includes(id);
+ });
+ fCommit(async()=>{
+  await api('lists/save',draft);if(page===familyPage)familyModal.close();
+  await load();toast('家庭片单已保存');
+ });
+}
+function openSend(){
+ const page=familyOpen('搜索送到电视');
+ fInfo('发送后，在电视上确认播放。30 秒内未确认会自动取消。');
+ familySearch(familyBody,familiesIndex(),(group,id)=>{
+  fButton(group,'送到电视',async b=>{
+   b.disabled=true;
+   try{
+    const result=await api('playback/remote',{action:'send',id,controlId:live.controlId||''});
+    if(page===familyPage)fInfo(result.message);
+   }finally{b.disabled=false}
+  },'');
+ });
+}
+$('openSend').onclick=$('remoteSend').onclick=openSend;
+$('openFamilyLists').onclick=$('remoteList').onclick=()=>familyLists('tonight');
+$('editBedtime').onclick=()=>familyLists('bedtime');
+function fitExplain(){
+ const mode=$('fitMode').value;$('flexField').hidden=mode!=='flex';
+ $('fitHint').textContent=mode==='gentle'?'剩余时间不足也允许看完已开启的一集，可能超过设定时长。时长未知时严格按额度停止。':
+  '按每日、单次和当前时段的最短剩余时间判断，续看只算未看部分。时长未知暂不开播。'+(mode==='flex'?'允许小幅超出，超出的这一集为最后一集。':'')+'本策略只判断能否开播，暂停或缓冲可能使实际结束更晚。';
+}
+for(const id of ['fitMode','flexMinutes'])$(id).oninput=$(id).onchange=()=>{fitDirty=true;fitExplain()};
+for(const id of ['bedtimeEnabled','quietFrom','quietTo'])$(id).oninput=$(id).onchange=()=>{quietDirty=true};
+$('saveFit').onclick=()=>task($('saveFit'),async()=>{
+ await api('schedule',{fitMode:$('fitMode').value,flexMinutes:Number($('flexMinutes').value)});
+ fitDirty=false;await load();toast('开播策略已保存');
+});
+$('saveBedtime').onclick=()=>task($('saveBedtime'),async()=>{
+ await api('schedule',{bedtimeEnabled:$('bedtimeEnabled').checked,quietFrom:$('quietFrom').value,quietTo:$('quietTo').value});
+ quietDirty=false;await load();toast('睡前设置已保存');
+});
+const dayTitles={weekday:'工作日',weekend:'周末',holiday:'自定义假日'};
+$('openSchedule').onclick=()=>{
+ const page=familyOpen('分日作息','保存作息');
+ const config=live.schedule||{enabled:false,holidays:[]};
+ const enabled=fCheck(familyBody,'启用分日作息',config.enabled);enabled.id='scheduleEnabled';
+ fNode(familyBody,'p','每天最多 8 段，按时间顺序填写。留空表示当天不开放。结束填 00:00 表示当天午夜。','familyNote');
+ const rows={};
+ for(const key of Object.keys(dayTitles)){
+  const box=fNode(familyBody,'section',null,'familyDay');
+  fNode(box,'h3',dayTitles[key]);rows[key]=fNode(box,'div');rows[key].id='slots-'+key;
+  const add=(entry={start:'17:00',end:'20:00',minutes:15})=>{
+   if(rows[key].children.length>=8)throw Error('每天最多 8 个时段');
+   const row=fNode(rows[key],'div',null,'slotRow');
+   for(const [name,label] of [['start','开始'],['end','结束'],['minutes','分钟']]){
+    const l=fNode(row,'label',label),c=fNode(l,'input');
+    c.type=name==='minutes'?'number':'time';c.value=entry[name]==='24:00'?'00:00':entry[name];c.name=name;
+    if(name==='minutes'){c.min=1;c.max=240}
+   }
+   fButton(row,'移除',()=>row.remove());
+  };
+  for(const entry of config[key]||[{start:'17:00',end:'20:00',minutes:Math.min(15,live.daily||30)}])add(entry);
+  fButton(box,'＋ 添加时段',()=>add());
+ }
+ const datesLabel=fNode(familyBody,'label','假日日期，多个日期用逗号分隔');datesLabel.htmlFor='holidayDates';
+ const dates=fNode(familyBody,'textarea');dates.id='holidayDates';dates.rows=2;dates.placeholder='2027-01-01，2027-01-02';dates.value=(config.holidays||[]).join('，');
+ fInfo('工作日为周一至周五。自定义假日覆盖普通日期。');
+ fCommit(async()=>{
+  const schedule={enabled:enabled.checked,holidays:dates.value.split(/[\s，,]+/).filter(Boolean)};
+  for(const k of Object.keys(rows))schedule[k]=Array.from(rows[k].children,row=>{
+   const inputs=row.querySelectorAll('input');
+   return {start:inputs[0].value,end:inputs[1].value==='00:00'?'24:00':inputs[1].value,minutes:Number(inputs[2].value)};
+  });
+  await api('schedule',{schedule});if(page===familyPage)familyModal.close();await load();toast('分日作息已保存');
+ });
+};
+
+function clearFrame(){
+ familyFrame='';$('remoteFrame').hidden=true;$('remoteFrame').removeAttribute('src');
+ $('remoteFrameTime').hidden=true;$('remoteFrameTime').textContent='';
+}
+function renderFamilyConsole(){
+ const playing=live.currentPlayback,ready=!!(live.controlId&&live.remoteReady);
+ if(familyFrame&&(!ready||familyFrame!==live.controlId||$('panel-playback').hidden))clearFrame();
+ const paused=playing&&playing.status==='paused';
+ $('remotePlay').textContent=paused?'继续播放':'暂停本集';
+ for(const name of ['remotePlay','remoteNext','remoteForward','remoteCapture'])$(name).disabled=!ready||!!$(name).dataset.wait||(name==='remoteNext'&&live.finishingEpisode);
+ const length=playing&&playing.durationMs||0;
+ $('remoteProgress').value=length?Math.min(100,100*playing.positionMs/length):0;
+ const eta=playing&&playing.expectedEnd?new Date(playing.expectedEnd).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+ $('remoteEta').textContent=!live.remoteReady?'请在电视前台打开酷酷影院':!ready?'等待电视开始播放':paused?'已暂停，继续播放后重新估算结束时间':
+  (eta?'预计 '+eta+' 结束':'正在等待播放时间')+(live.finishingEpisode?' · 本集结束后休息':'');
+ $('grantStatus').textContent=(live.bonusMinutes?'今天已加 '+live.bonusMinutes+' 分钟':'今天尚未加时')+(live.extraEpisode?' · 还可额外看一集':'');
+ $('grantEpisode').disabled=!!live.extraEpisode||!!live.parentFinish;
+ $('resetGrant').disabled=!live.extraEpisode&&!live.bonusMinutes;
+ if(!fitDirty){$('fitMode').value=live.fitMode||'gentle';$('flexMinutes').value=live.flexMinutes||2;fitExplain()}
+ if(!quietDirty){
+  $('bedtimeEnabled').checked=!!live.bedtimeEnabled;$('quietFrom').value=live.quietFrom||'19:30';$('quietTo').value=live.quietTo||'21:00';
+ }
+ const advanced=live.schedule&&live.schedule.enabled,profile=live.scheduleDay;
+ $('scheduleSummary').textContent=advanced?'今天按'+(dayTitles[profile]||'分日')+'开放 · '+((live.schedule[profile]||[]).map(w=>w.start+'–'+w.end+'（'+w.minutes+' 分钟）').join('，')||'全天休息'):'每天使用同一个开放时段';
+ for(const k of ['start','end'])$(k).disabled=!!advanced;
+ $('ruleForm').querySelector('.ruleTimeGrid').hidden=!!advanced;
+}
+function sessionClean(){
+ clearFrame();closeBackupPreview(false);clearBackupLink();
+ $('backupAdmin').value='';$('backupPhrase').value='';$('backupFile').value='';
+ $('backupStatus').textContent='尚未操作';fitDirty=quietDirty=false;
+}
+for(const [name,cmd] of Object.entries({remotePlay:'pause',remoteNext:'next',remoteForward:'forward',remoteCapture:'frame'})){
+ const b=$(name);
+ b.onclick=async()=>{
+  const action=cmd==='pause'&&live.currentPlayback&&live.currentPlayback.status==='paused'?'resume':cmd;
+  const controlId=live.controlId;if(!controlId)return;
+  b.disabled=true;b.dataset.wait='1';
+  try{
+   const result=await api('playback/remote',{action,controlId});
+   if(result.image&&authenticated&&live.controlId===controlId&&!$('panel-playback').hidden){
+    familyFrame=controlId;$('remoteFrame').src='data:image/jpeg;base64,'+result.image;$('remoteFrame').hidden=false;
+    $('remoteFrameTime').textContent=(result.estimated?'按播放进度提取，约 ':'视频截图 · ')+duration(Math.floor((result.positionMs||0)/1000))+'，点“查看画面”刷新。';
+    $('remoteFrameTime').hidden=false;
+   }else if(result.message)toast(result.message);
+   await load();
+  }catch(e){toast(e.message)}
+  finally{delete b.dataset.wait;if(live)renderFamilyConsole()}
+ };
+}
+for(const [name,action] of Object.entries({grantFive:'five',grantTen:'ten',grantEpisode:'episode',resetGrant:'reset'})){
+ const button=$(name);
+ button.onclick=async()=>{
+  if(action==='episode'&&!confirm('允许下一次多看一整集？即便超出剩余额度，也会在本集结束后休息。'))return;
+  button.disabled=true;
+  try{await api('grant',{action});await load();toast(action==='reset'?'未用的授权已撤回':'今天的授权已更新')}
+  catch(e){toast(e.message)}
+  finally{button.disabled=false;renderFamilyConsole()}
+ };
+}
+window.addEventListener('hashchange',clearFrame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFrame()});
+
+async function offlinePage(){
+ const page=familyOpen('离线缓存','开始缓存');
+ const index=familiesIndex(),selected=new Map();
+ const explanation=fNode(familyBody,'p','从已批准的电脑片源预存原片。分集只需缓存一次，电脑休眠时仍可从相同位置继续。单片最多 4 GB，保留至少 256 MB 空闲空间。','familyNote');
+ const metrics=fNode(familyBody,'div',null,'familyStat'),meter=fNode(familyBody,'progress');meter.max=100;
+ const buttons=fNode(familyBody,'div',null,'familyBtns'),stored=fNode(familyBody,'div');
+ const choose=fNode(familyBody,'div');
+ const cancel=fButton(buttons,'取消缓存',async()=>{await api('offline/cancel');fInfo('正在取消…')});
+ fButton(buttons,'刷新',()=>refresh());
+ const summary=()=>{familyApply.disabled=!selected.size;familyApply.textContent='缓存 '+selected.size+' 部'};
+ function draw(){
+  choose.textContent='';
+  fNode(choose,'h3','从电脑片库选择');
+  familySearch(choose,index,(group,id,r)=>{
+   const source=r.ep.collectionId||id;
+   const b=fButton(group,selected.has(source)?'取消选择':'选择',()=>{
+    if(selected.has(source))selected.delete(source);
+    else{if(selected.size>=20)throw Error('一次最多 20 部原片');selected.set(source,id)}
+    b.textContent=selected.has(source)?'取消选择':'选择';summary();
+    for(const el of choose.querySelectorAll('[data-source]'))if(el.dataset.source===source)el.textContent=b.textContent;
+   });
+   b.dataset.source=source;
+  },(id,r)=>r.source&&r.source.source==='mac');
+ }
+ function show(v){
+  if(page!==familyPage)return;
+  clearTimeout(familyTimer);stored.textContent='';
+  metrics.textContent='已用 '+(v.used?sizeText(v.used):'0 MB')+' / '+sizeText(v.cap)+' · 可用 '+(v.available?sizeText(v.available):'0 MB');
+  meter.hidden=!v.busy;meter.value=v.total?100*v.bytes/v.total:0;
+  cancel.hidden=!v.busy;choose.hidden=v.busy;familyApply.hidden=v.busy;
+  fInfo(v.note+(v.busy?' · '+v.title+' '+Math.round(meter.value)+'%':'')+(v.count?' · 完成 '+v.completed+'/'+v.count+(v.failed?'，失败 '+v.failed:''):''),v.failed>0);
+  if(v.copies.length)fNode(stored,'h3','电视里的离线副本');
+  for(const e of v.copies){
+   const group=fLine(stored,e.title,sizeText(e.size)+(e.valid?' · 已下载':' · 文件异常'));
+   fButton(group,'移除副本',async()=>{
+    if(!confirm('只移除电视离线副本？电脑原片、片单和进度会保留。'))return;
+    show(await api('offline/remove',{key:e.key}));
+   }).disabled=v.busy;
+  }
+  if(v.busy)familyTimer=setTimeout(refresh,1200);else summary();
+ }
+ async function refresh(){try{if(page===familyPage)show(await api('offline/status'))}catch(e){if(page===familyPage)fError(e)}}
+ fCommit(async()=>{if(!selected.size)return;const result=await api('offline/start',{ids:[...selected.values()]});selected.clear();draw();show(result)});
+ draw();summary();await refresh();
+}
+$('openOffline').onclick=offlinePage;
+function repairPage(id){
+ const page=familyOpen('重新关联原片','检查目标文件');
+ const r=familiesIndex().get(id);
+ if(!r){fInfo('节目已变化，请先刷新',true);familyApply.hidden=true;return}
+ const e=r.source,mac=e.source==='mac',local=e.source==='local',phone=e.source==='phone',revision=live.libraryRevision;
+ fNode(familyBody,'h3',r.title);
+ fNode(familyBody,'p','适用于同一文件改名或移动。所有分集一并更新，编号、标题和断点保留。不能确认是原片时，请重新添加节目。','familyNote');
+ const l=fNode(familyBody,'label',mac?'电脑片库相对路径':local?'电视或 U 盘上的文件路径':phone?'已传完但还未入库的手机视频':'新视频直链');l.htmlFor='repairPath';
+ const target=fNode(familyBody,phone?'select':'input');target.id='repairPath';
+ if(phone){
+  target.className='familySelect';target.disabled=true;fNode(target,'option','正在读取收件箱…').value='';
+  api('phone/list').then(v=>{
+   if(familyPage!==page)return;
+   target.textContent='';fNode(target,'option','请先重新传片，传完后在此选用').value='';
+   for(const file of v.files.filter(e=>e.ready&&!e.approved))fNode(target,'option',file.name+' · '+sizeText(file.size)).value=file.id;
+   target.disabled=false;
+  }).catch(fError);
+ }else target.type=local||mac?'text':'url';
+ target.value=(mac?e.macPath:local?(e.localVolume==='internal'?'/storage/emulated/0/':'/storage/'+e.localVolume+'/')+e.localPath:'')||'';
+ const preview=fNode(familyBody,'p','','familyStat');preview.hidden=true;
+ const folders=fNode(familyBody,'div');
+ let checked='',seq=0;
+ function reset(){checked='';preview.hidden=true;familyApply.textContent='检查目标文件';fInfo('检查不会更改片单')}
+ target.oninput=reset;reset();
+ async function browse(path='',offset=0){
+  const call=++seq;
+  const result=await api(mac?'mac/files':'files',{path,offset});
+  if(page!==familyPage||call!==seq)return;
+  folders.textContent='';fNode(folders,'h3','选择文件');fNode(folders,'p',result.path||'存储设备','familyNote');
+  if(result.path&&result.path!==result.parent)fButton(folders,'上一级',()=>browse(result.parent||''));
+  for(const entry of result.entries||[]){
+   const line=fLine(folders,entry.name,entry.directory?'文件夹':'');
+   fButton(line,entry.directory?'打开':'选用',()=>{
+    if(entry.directory)return browse(entry.path);
+    target.value=entry.path;reset();familyBody.scrollTop=0;
+   });
+  }
+  if(offset>0)fButton(folders,'上一页',()=>browse(result.path,Math.max(0,offset-100)));
+  if(result.nextOffset!=null)fButton(folders,'下一页',()=>browse(result.path,result.nextOffset));
+ }
+ if(local||mac)fButton(folders,'浏览文件夹',()=>browse());
+ fCommit(async()=>{
+  const path=target.value.trim();if(!path)throw Error('请先选择目标文件');
+  const confirm=checked===path;
+  const v=await api(phone?'audit/relink-phone':'audit/repair',{id,path,revision,confirm});
+  if(page!==familyPage)return;
+  if(confirm){familyModal.close();await load(true);toast('已关联原片，共 '+v.count+' 集');return}
+  if(target.value.trim()!==path)return;
+  checked=path;preview.hidden=false;preview.textContent='将关联 '+v.count+' 集'+(v.size?' · '+sizeText(v.size):'')+(v.durationMs?' · '+mediaTime(v.durationMs):'')+(v.knownSize?' · 文件大小相符':' · 缺少原文件大小，请人工核对');
+  fInfo('请确认是同一部原片，并核对新的位置。');familyApply.textContent='确认更换位置';
+ });
+}
+async function reviewAddresses(status,undo){
+ const current=familyPage;
+ if(live.libraryRevision!==status.revision)await load(true);
+ if(current!==familyPage)return;
+ if(live.libraryRevision!==status.revision)throw Error('片库已更新，请重新进入片库体检');
+ const params={undo,revision:status.revision,batch:status.batch};
+ const v=await api('audit/links',{...params,action:'preview'});
+ if(current!==familyPage)return;
+ const catalog=familiesIndex(),all=new Map(live.items.map(e=>[e.id,e]));
+ if(!v.rows.length||v.rows.some(e=>!all.has(e.old)||!catalog.has(e.live)))throw Error('片单已变化，请刷新');
+ const verb=undo?'撤销折叠':'折叠旧地址',page=familyOpen(undo?'撤销折叠':'核对失效地址',verb);
+ const selected=new Set(),count=v.rows.length,step=12,withProgress=v.rows.filter(e=>e.hasProgress).length;
+ fNode(familyBody,'p',undo?'两个地址会重新分别显示，各自使用自己的进度。旧地址可能仍然无法播放。':
+ '同系列、同季、同集，整理后的片名和片长一致，且只有一个地址可用。请核对版本和路径，折叠后只显示可用集，续看取较新的进度。','familyStat');
+ fNode(familyBody,'p','共 '+count+' 组'+(withProgress?'，其中 '+withProgress+' 个旧地址有进度':'')+'。保留原始条目、各自进度和观看记录。可在片库体检里撤销。','familyNote');
+ const tools=fNode(familyBody,'div',null,'familyBtns'),list=fNode(familyBody,'div'),nav=fNode(familyBody,'div',null,'familyBtns spaced');
+ fButton(tools,'返回体检',auditPage);
+ fButton(tools,'全选 '+count+' 组',()=>{v.rows.forEach((e,i)=>selected.add(i));draw()});
+ fButton(tools,'清空选择',()=>{selected.clear();draw()});
+ let start=0;
+ function summary(){
+  const size=selected.size;
+  fInfo('已选 '+size+' / '+count+' 组');
+  familyApply.disabled=!size;
+ }
+ function jump(d){start+=d;draw();tools.scrollIntoView({block:'nearest'});list.querySelector('input')?.focus({preventScroll:true})}
+ function draw(){
+  list.textContent='';nav.textContent='';
+  fNode(list,'p','显示 '+(start+1)+'–'+Math.min(start+step,count)+' 组','familyNote');
+  for(let i=start;i<Math.min(count,start+step);i++){
+   const row=v.rows[i],item=catalog.get(row.live),wrapper=fNode(list,'div',null,'linkPair');
+   const c=fCheck(wrapper,item.title,selected.has(i));
+   c.onchange=()=>{if(c.checked)selected.add(i);else selected.delete(i);summary()};
+   const detail=fNode(wrapper,'details');
+   fNode(detail,'summary',item.meta+(row.hasProgress?' · 旧地址有进度':'')+' · 核对路径');
+   for(const [label,id] of [['旧地址',row.old],['保留显示',row.live]]){
+    fNode(detail,'strong',label);fNode(detail,'p',all.get(id).macPath);
+   }
+  }
+  if(start)fButton(nav,'上一页',()=>jump(-step));
+  if(start+step<count)fButton(nav,'下一页',()=>jump(step));
+  summary();
+ }
+ draw();
+ fCommit(async()=>{
+  if(!selected.size||!confirm('确定对选中的 '+selected.size+' 组执行“'+verb+'”？原始条目和观看记录都会保留。'))return;
+  const r=await api('audit/links',{...params,action:'apply',ticket:v.ticket,confirmed:true,selected:[...selected]});
+  const present=page===familyPage&&familyModal.open;
+  if(present)familyOpen(verb+'完成');
+  const result=familyPage;
+  if(present){
+   fNode(familyBody,'p','已'+(undo?'恢复显示':'折叠')+' '+r.changed+' 个旧地址。当前共折叠 '+r.folded+' 个。','familyStat');
+   fButton(familyBody,'返回体检',auditPage);
+  }
+  try{await load(true)}catch(e){if(present&&result===familyPage)fInfo('修改已保存，请刷新节目库',true)}
+ });
+}
+async function auditPage(){
+ const page=familyOpen('片库体检','开始体检');
+ const deep=fCheck(familyBody,'检查电视音视频解码能力（较慢）');
+ const links=fCheck(familyBody,'同时向已批准的直链查询文件状态');
+ fNode(familyBody,'p','按季检查集号和来源，抽样比对同等大小的文件。检查格式时会读取媒体轨道，结果仅供排查，实际播放以电视为准。','familyNote');
+ const bar=fNode(familyBody,'progress');bar.max=100;
+ const tools=fNode(familyBody,'div',null,'familyBtns');
+ const cancel=fButton(tools,'取消体检',async()=>{show(await api('audit/cancel'))});
+ fButton(tools,'选择节目重新关联',()=>{
+  familyOpen('选择要重新关联的节目');
+  familySearch(familyBody,familiesIndex(),(buttons,id)=>fButton(buttons,'改位置',()=>repairPage(id)),(id,r)=>!!r.source);
+ });
+ fButton(tools,'换机后关联电脑片源',async btn=>{
+  if(!confirm('确认已配对的是原电脑片库？将按原相对路径重新授权电脑片源，每批最多 100 部。'))return;
+  btn.disabled=true;
+  try{
+   let expected=live.libraryRevision,done=0,offset=0,v;
+   do{
+    v=await api('audit/reconnect',{revision:expected,offset});expected=v.revision;done+=v.connected;offset=v.nextOffset;
+    fInfo('已关联 '+done+' 部，剩余 '+v.remaining+' 部');
+   }while(v.remaining&&offset>=0&&page===familyPage);
+   await load(true);
+   if(page===familyPage)fInfo('已关联 '+done+' 部，剩余 '+v.remaining+' 部'+(v.remaining?'，请核对原路径':'')); 
+  }finally{btn.disabled=false}
+ });
+ const report=fNode(familyBody,'div'),labels={gap:'可能缺集',duplicate:'疑似重复',changed:'文件有变',missing:'片源不可用',format:'格式风险',number:'重号',unknown:'待核实'};
+ function show(v){
+  if(page!==familyPage)return;
+  clearTimeout(familyTimer);report.textContent='';
+  bar.hidden=!v.busy;bar.value=v.total?100*v.scanned/v.total:0;
+  familyApply.hidden=v.busy;cancel.hidden=!v.busy;deep.disabled=links.disabled=v.busy;
+  fInfo(v.phase+' · '+v.scanned+'/'+v.total+' 部 · '+v.count+' 项提示'+(v.checkedFormats?' · 检查格式 '+v.checkedFormats+' 部':'')+(v.skipped?' · 跳过 '+v.skipped+' 部':''));
+  if(v.stale)fNode(report,'p','节目库已更新，建议重新体检。','familyStat');
+  if(!v.busy&&!v.stale&&v.foldable)fButton(fLine(report,v.foldable+' 个失效地址可折叠','核对同集的两个地址，保留所有进度。'),'预览折叠',()=>reviewAddresses(v,false));
+  if(!v.busy&&v.folded)fButton(fLine(report,'已折叠 '+v.folded+' 个旧地址','需要分别查看或修改片源时可以恢复显示。'),'预览撤销',()=>reviewAddresses(v,true));
+  for(const e of v.issues){
+   const g=fLine(report,(labels[e.kind]||'提示')+' · '+e.title,e.message);
+   if(!v.busy&&!v.stale&&e.id&&['missing','changed','unknown'].includes(e.kind))fButton(g,'重新关联',()=>repairPage(e.id));
+  }
+  if(!v.busy&&v.offset>0)fButton(report,'上一页',()=>refresh(v.offset-40));
+  if(!v.busy&&v.offset+40<v.count)fButton(report,'下一页',()=>refresh(v.offset+40));
+  if(v.busy)familyTimer=setTimeout(()=>refresh(),1200);
+ }
+ async function refresh(offset=0){try{if(familyPage===page)show(await api('audit/status',{offset}))}catch(e){if(page===familyPage)fError(e)}}
+ fCommit(async()=>show(await api('audit/start',{deep:deep.checked,links:links.checked})));await refresh();
+}
+$('openAudit').onclick=auditPage;
+
+let downloadURL='',downloadTimer,restoreTicket='',restoreTimer,archiveBusy=false;
+function clearBackupLink(){
+ clearTimeout(downloadTimer);if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL='';
+ $('backupAgain').removeAttribute('href');$('backupAgain').hidden=true;
+}
+function backupStatus(message,bad=false){$('backupStatus').textContent=message;$('backupStatus').classList.toggle('warn',bad)}
+function closeBackupPreview(notify){
+ clearTimeout(restoreTimer);const ticket=restoreTicket;restoreTicket='';
+ $('backupReview').hidden=true;$('restoreCheck').checked=false;$('restoreNotice').textContent='';
+ if(notify&&ticket&&authenticated)api('backup',{action:'close',ticket}).catch(()=>{});
+}
+async function withArchive(run){
+ if(archiveBusy)return;
+ archiveBusy=true;
+ for(const name of ['backupDownload','backupPreview','backupApply','backupCancel','backupFile'])$(name).disabled=true;
+ try{await run()}catch(e){backupStatus(e.message||'操作中断，请重试',true)}
+ finally{
+  archiveBusy=false;for(const name of ['backupDownload','backupPreview','backupApply','backupCancel','backupFile'])$(name).disabled=false;
+ }
+}
+function archiveCredentials(){
+ const password=$('backupAdmin').value,phrase=$('backupPhrase').value;
+ if(password.length<8||phrase.length<10||phrase.length>128)throw Error('请填写管理员密码及 10–128 位的独立备份口令');
+ return {password,phrase};
+}
+$('backupDownload').onclick=()=>withArchive(async()=>{
+ const credentials=archiveCredentials();closeBackupPreview(false);clearBackupLink();backupStatus('正在生成加密备份…');
+ const transfer=await api('backup',{action:'export',...credentials});
+ $('backupPhrase').value='';$('backupAdmin').value='';
+ const chunks=[];
+ try{
+  let offset=0;
+  while(offset<transfer.size){
+   const reply=await api('backup',{action:'read',ticket:transfer.ticket,offset});
+   const raw=atob(reply.data),block=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+   if(!block.length||offset+block.length!==reply.offset||reply.offset>transfer.size)throw Error('下载长度异常，请重试');
+   chunks.push(block);offset=reply.offset;backupStatus('正在下载 '+Math.floor(100*offset/transfer.size)+'%');
+  }
+ }finally{await api('backup',{action:'close',ticket:transfer.ticket}).catch(()=>{})}
+ if(!authenticated)return;
+ const blob=new Blob(chunks,{type:'application/octet-stream'});downloadURL=URL.createObjectURL(blob);
+ const a=$('backupAgain');a.href=downloadURL;a.download='酷酷影院-'+(live.day||'家庭备份')+'.kuku';a.hidden=false;a.click();
+ downloadTimer=setTimeout(clearBackupLink,300000);
+ backupStatus('已生成 '+sizeText(blob.size)+' 的备份，请确认文件已保存。下载链接 5 分钟内有效。');
+});
+$('backupPreview').onclick=()=>withArchive(async()=>{
+ const file=$('backupFile').files[0];if(!file||file.size<64||file.size>12*1024*1024)throw Error('请选择 12 MB 以内的 .kuku 文件');
+ const credentials=archiveCredentials();closeBackupPreview(false);backupStatus('正在校验备份…');
+ const v=await api('backup',{action:'import',size:file.size,password:credentials.password});
+ let offset=0;
+ try{
+  while(offset<v.size){
+   const data=await asBase64(file.slice(offset,offset+v.chunk));
+   const reply=await api('backup',{action:'write',ticket:v.ticket,offset,data});
+   if(reply.offset<=offset||reply.offset>v.size)throw Error('上传异常，请重选文件');
+   offset=reply.offset;backupStatus('正在读取 '+Math.floor(100*offset/v.size)+'%');
+  }
+  const plan=await api('backup',{action:'preview',ticket:v.ticket,phrase:credentials.phrase});
+  if(!authenticated)return;
+  restoreTicket=v.ticket;$('backupPhrase').value='';
+  $('restoreNotice').textContent='备份于 '+new Date(plan.created).toLocaleString('zh-CN')+'\n现有 '+plan.previous+' 集，将替换为 '+plan.items+' 集，含 '+plan.points+' 条进度。\n电脑 '+plan.mac+' 集 · 电视或 U 盘 '+plan.local+' 集 · 手机 '+plan.phone+' 集 · 直链 '+plan.links+' 集';
+  $('backupReview').hidden=false;backupStatus('已校验，尚未更改电视。请在 5 分钟内确认。');
+  $('backupReview').scrollIntoView({block:'nearest'});
+  restoreTimer=setTimeout(()=>{closeBackupPreview(true);backupStatus('预览已过期，请重新校验')},300000);
+ }catch(e){await api('backup',{action:'close',ticket:v.ticket}).catch(()=>{});throw e}
+});
+$('backupCancel').onclick=()=>{closeBackupPreview(true);$('backupAdmin').value='';$('backupPhrase').value='';backupStatus('已取消，原数据保留')};
+$('backupFile').onchange=()=>closeBackupPreview(true);
+$('backupApply').onclick=()=>withArchive(async()=>{
+ if(!restoreTicket||!$('restoreCheck').checked)throw Error('请先阅读恢复说明并勾选确认');
+ if(!confirm('确定用预览的备份替换当前片单、设置和进度？'))return;
+ backupStatus('正在恢复，请保留当前页面…');
+ try{
+  const result=await api('backup',{action:'apply',ticket:restoreTicket,password:$('backupAdmin').value,confirmed:true});
+  closeBackupPreview(false);$('backupAdmin').value='';$('backupFile').value='';libraryKey='';childDirty=quietDirty=fitDirty=false;
+  await load(true);backupStatus('已恢复 '+result.items+' 集、'+result.points+' 条进度。'+(result.mac?'请在片库体检中关联原电脑片源。':''));
+ }catch(e){closeBackupPreview(true);throw e}
+});
+window.addEventListener('pagehide',()=>{clearFrame();clearBackupLink()});
+
+setInterval(()=>{if(authenticated&&!document.hidden){if(!refreshing)load().catch(statusOffline);loadHistory().catch(()=>{});if(!$('panel-settings').hidden)loadNetwork().catch(()=>{})}},4000);init();
 </script>
 </html>

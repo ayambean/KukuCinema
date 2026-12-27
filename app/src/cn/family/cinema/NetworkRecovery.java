@@ -30,6 +30,8 @@ final class NetworkRecovery {
         handler.post(()->{try{events=new JSONArray(new String(journal.readFully(),StandardCharsets.UTF_8));}catch(Exception ignored){}record("monitor_started","网络自恢复监测已启动");check();});
     }
     void kick(){if(!closed){handler.removeCallbacks(poll);handler.post(poll);}}
+    // Refresh the library status without granting the privileged manual Wi-Fi recovery window.
+    void refreshLibraryStatus(){if(!closed)handler.post(()->{lastProbe=-1;check();});}
     void retry(){if(!closed)handler.post(()->{manualUntil=SystemClock.elapsedRealtime()+120000;policy.manualRetry();lastProbe=-1;record("manual_check","家长请求检查并重连网络");check();});}
     synchronized JSONObject report(){try{return new JSONObject(latest.toString()).put("events",new JSONArray(events.toString()));}catch(Exception e){return new JSONObject();}}
     private synchronized void record(String action,String detail){try{

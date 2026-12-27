@@ -19,6 +19,23 @@ final class TvScrollGrid extends GridView {
     }
     private final Cells cells;private final int minimumHeight;private final boolean fitTwoRows;
     private int cellHeight;private boolean scrolling;
+    private boolean strongFocus;
+    private final android.graphics.Paint ring=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    void useStrongFocus(){
+        strongFocus=true;setSelector(new ColorDrawable(Color.TRANSPARENT));
+        ring.setStyle(android.graphics.Paint.Style.STROKE);ring.setStrokeWidth(dp(5));
+    }
+    @Override protected void dispatchDraw(android.graphics.Canvas canvas){
+        super.dispatchDraw(canvas);
+        View active=getSelectedView();
+        if(!strongFocus||!hasFocus()||active==null)return;
+        int w=dp(3);
+        ring.setColor(0xff60431b);
+        canvas.drawRoundRect(active.getLeft()+w,active.getTop()+w,active.getRight()-w,active.getBottom()-w,dp(17),dp(17),ring);
+        ring.setColor(0xffffc454);ring.setStrokeWidth(dp(4));
+        canvas.drawRoundRect(active.getLeft()+w,active.getTop()+w,active.getRight()-w,active.getBottom()-w,dp(17),dp(17),ring);
+        ring.setStrokeWidth(dp(6));
+    }
     TvScrollGrid(Context context,int count,int columns,int height,boolean twoRows,Cells cells){
         super(context);this.cells=cells;minimumHeight=height;cellHeight=height;fitTwoRows=twoRows;
         setNumColumns(columns);setStretchMode(STRETCH_COLUMN_WIDTH);setHorizontalSpacing(dp(12));setVerticalSpacing(dp(12));setPadding(dp(3),dp(3),dp(3),dp(3));setClipToPadding(true);

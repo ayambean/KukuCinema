@@ -46,7 +46,7 @@ final class Installer: NSObject, NSApplicationDelegate {
         let menu = NSMenu(); let item = NSMenuItem(); menu.addItem(item)
         let sub = NSMenu(); sub.addItem(withTitle: "退出部署助手", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"); item.submenu = sub; NSApp.mainMenu = menu
         window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 900,height: 760), styleMask: [.titled,.closable,.miniaturizable,.resizable], backing: .buffered, defer: false)
-        window.title = "酷酷影院 · 家庭部署助手 1.2.0 beta1"
+        window.title = "酷酷影院 · 家庭部署助手 1.6.2 beta1"
         window.minSize = NSSize(width: 820,height: 700)
         window.appearance = NSAppearance(named: .aqua)
         window.backgroundColor = NSColor(calibratedRed: 0.96,green: 0.97,blue: 0.93,alpha: 1)
@@ -157,7 +157,7 @@ final class Installer: NSObject, NSApplicationDelegate {
     @objc func openData() { if let s=status["dataFolder"] as? String {NSWorkspace.shared.open(URL(fileURLWithPath:s))} }
     @objc func openParent() { if let address=status["tvAddress"] as? String,let u=URL(string:address),!address.isEmpty {NSWorkspace.shared.open(u)} else if !tv.stringValue.isEmpty {run(["check-tv","--tv",tv.stringValue],openAddress: true)} else {show("请先填写并保存电视 IP；完成电脑与电视配对后，会自动寻找电视。")} }
     @objc func openHTTPS() { if let s=status["httpsSetup"] as? String,let u=URL(string:s),!s.isEmpty {NSWorkspace.shared.open(u)} else {show("请先启动片库服务并连接家庭 Wi-Fi。Face ID 需在 iPhone Safari 按教程安装本家庭证书。")} }
-    @objc func exportAPK() { let p=NSSavePanel();p.nameFieldStringValue="酷酷影院-1.2.0beta4-share.apk";p.title="保存电视安装包到 U 盘或文件夹";if p.runModal() == .OK,let target=p.url {do {let data = try Data(contentsOf:resources.appendingPathComponent("酷酷影院-1.2.0beta4-share.apk"));try data.write(to:target,options:.atomic);show("安装包已导出。将 U 盘插入电视，在文件管理 / 安装包管理中选择 APK 安装；然后打开酷酷影院。\n\n不同品牌的菜单位置请查看完整教程。")}catch{show("导出失败：\(error.localizedDescription)")}} }
+    @objc func exportAPK() { let p=NSSavePanel();p.nameFieldStringValue="酷酷影院-1.6.2beta3-share.apk";p.title="保存电视安装包到 U 盘或文件夹";if p.runModal() == .OK,let target=p.url {do {let data = try Data(contentsOf:resources.appendingPathComponent("酷酷影院-1.6.2beta3-share.apk"));try data.write(to:target,options:.atomic);show("安装包已导出。将 U 盘插入电视，在文件管理 / 安装包管理中选择 APK 安装；然后打开酷酷影院。\n\n不同品牌的菜单位置请查看完整教程。")}catch{show("导出失败：\(error.localizedDescription)")}} }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 let app=NSApplication.shared
